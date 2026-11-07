@@ -106,7 +106,7 @@ function Signup() {
     try {
 
       const response = await axios.post(
-        "https://user-api-iota-six.vercel.app/signup/create",
+        "https://userapi-alpha-nine.vercel.app/signup/create",
         {
           name: name.trim(),
           email: email.trim(),

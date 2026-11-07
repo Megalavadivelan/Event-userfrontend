@@ -1,4 +1,4 @@
-const API_URL = "https://user-api-iota-six.vercel.app/events";
+const API_URL = "https://userapi-alpha-nine.vercel.app/events";
 
 export const getAllEvents = async () => {
 

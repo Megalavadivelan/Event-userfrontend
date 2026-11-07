@@ -111,7 +111,7 @@ function Login() {
 
     try {
       const response = await axios.post(
-        "https://user-api-iota-six.vercel.app/login/loginuser",
+        "https://userapi-alpha-nine.vercel.app/login/loginuser",
         {
           email: email.trim(),
           password: password,
@@ -206,7 +206,7 @@ function Login() {
       }
 
       const response = await axios.post(
-        "https://user-api-iota-six.vercel.app/auth/google",
+        "https://userapi-alpha-nine.vercel.app/auth/google",
         {
           credential: credential,
         }

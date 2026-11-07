@@ -80,7 +80,7 @@ function AdminLogin() {
 
     try {
       const response = await axios.post(
-        "https://user-api-iota-six.vercel.app/admin/login",
+        "https://userapi-alpha-nine.vercel.app/admin/login",
         {
           email: email.trim(),
           password: password,
