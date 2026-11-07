@@ -16,19 +16,31 @@ const Navbar = () => {
   const handleSignOut = async () => {
     try {
       const storedUser = localStorage.getItem("user");
+      const token = localStorage.getItem("token");
 
       if (storedUser) {
         const userData = JSON.parse(storedUser);
 
         if (userData?.id) {
           try {
-            await axios.post(`${API_URL}/loginhistory/logout`, {
-              userId: userData.id,
-            });
+            await axios.post(
+              `${API_URL}/loginhistory/logout`,
+              {
+                userId: userData.id,
+              },
+              {
+                headers: token
+                  ? {
+                      Authorization: `Bearer ${token}`,
+                    }
+                  : {},
+              }
+            );
           } catch (logoutApiError) {
             console.error(
               "Logout history API Error:",
-              logoutApiError.response?.data || logoutApiError.message
+              logoutApiError.response?.data ||
+                logoutApiError.message
             );
           }
         }
@@ -36,17 +48,29 @@ const Navbar = () => {
     } catch (error) {
       console.error("Logout Error:", error);
     } finally {
-      // Always clear frontend login data
+      // =================================================
+      // CLEAR ALL FRONTEND LOGIN DATA
+      // =================================================
+
       localStorage.removeItem("user");
       localStorage.removeItem("token");
 
-      // Redirect to the actual login route
-      navigate("/login", { replace: true });
+      // Clear possible session data too
+      sessionStorage.clear();
+
+      // =================================================
+      // GO TO LOGIN AND REMOVE PREVIOUS HISTORY
+      // =================================================
+
+      navigate("/login", {
+        replace: true,
+      });
     }
   };
 
   return (
     <nav className="navbar">
+
       {/* BACKGROUND SPARKLES */}
       <div className="navbar-background">
         <span className="nav-star star-1">✦</span>
@@ -54,6 +78,7 @@ const Navbar = () => {
         <span className="nav-star star-3">✦</span>
         <span className="nav-star star-4">✦</span>
         <span className="nav-star star-5">✦</span>
+
         <span className="nav-glow glow-left"></span>
         <span className="nav-glow glow-right"></span>
       </div>
@@ -69,6 +94,7 @@ const Navbar = () => {
 
       {/* NAVIGATION LINKS */}
       <div className="navbar-links">
+
         {/* HOME */}
         <Link to="/home" className="nav-link">
           Home
@@ -80,7 +106,10 @@ const Navbar = () => {
         </Link>
 
         {/* ORGANIZE EVENTS */}
-        <Link to="/organizereq" className="nav-link">
+        <Link
+          to="/organizereq"
+          className="nav-link"
+        >
           Organize Events
         </Link>
 
@@ -98,9 +127,12 @@ const Navbar = () => {
           <button
             type="button"
             className="events-button"
-            onClick={() => setEventOpen(!eventOpen)}
+            onClick={() =>
+              setEventOpen(!eventOpen)
+            }
           >
             More
+
             <span
               className={`dropdown-arrow ${
                 eventOpen ? "arrow-up" : ""
@@ -112,17 +144,28 @@ const Navbar = () => {
 
           {eventOpen && (
             <div className="events-menu">
-              <Link to="/about" className="dropdown-item">
+
+              <Link
+                to="/about"
+                className="dropdown-item"
+              >
                 About
               </Link>
 
-              <Link to="/contact" className="dropdown-item">
+              <Link
+                to="/contact"
+                className="dropdown-item"
+              >
                 Contacts
               </Link>
 
-              <Link to="/mybookings" className="dropdown-item">
+              <Link
+                to="/mybookings"
+                className="dropdown-item"
+              >
                 My Bookings
               </Link>
+
             </div>
           )}
         </div>
@@ -135,6 +178,7 @@ const Navbar = () => {
         >
           Sign Out
         </button>
+
       </div>
     </nav>
   );

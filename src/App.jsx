@@ -4,7 +4,6 @@ import MainLayout from "./components/MainLayout.jsx";
 
 import Login from "./components/login.jsx";
 import Signup from "./components/SignUp.jsx";
-import RoleSelection from "./components/RoleSelection.jsx";
 import AdminLogin from "./components/AdminLogin.jsx";
 
 import UserDashboard from "./components/UserDashboard.jsx";
@@ -19,25 +18,29 @@ import MyBookings from "./components/MyBookings.jsx";
 import Contact from "./components/Contact.jsx";
 import About from "./components/About.jsx";
 
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+
 function App() {
   return (
     <Routes>
+
       {/* =========================================
           WITHOUT NAVBAR
       ========================================= */}
 
-      <Route path="/" element={<Login />} />
-
-      {/* IMPORTANT:
-          Logout redirects here
-      */}
-      <Route path="/login" element={<Login />} />
-
-      <Route path="/signup" element={<Signup />} />
+      <Route
+        path="/"
+        element={<Login />}
+      />
 
       <Route
-        path="/roleselection"
-        element={<RoleSelection />}
+        path="/login"
+        element={<Login />}
+      />
+
+      <Route
+        path="/signup"
+        element={<Signup />}
       />
 
       <Route
@@ -45,68 +48,74 @@ function App() {
         element={<AdminLogin />}
       />
 
+
       {/* =========================================
-          WITH NAVBAR
+          PROTECTED USER ROUTES
       ========================================= */}
 
-      <Route element={<MainLayout />}>
-        <Route
-          path="/home"
-          element={<Home />}
-        />
+      <Route element={<ProtectedRoute />}>
 
-        <Route
-          path="/user-dashboard"
-          element={<UserDashboard />}
-        />
+        <Route element={<MainLayout />}>
 
-        <Route
-          path="/profile"
-          element={<Profile />}
-        />
+          <Route
+            path="/home"
+            element={<Home />}
+          />
 
-        <Route
-          path="/organizereq"
-          element={<OrganizeEvent />}
-        />
+          <Route
+            path="/user-dashboard"
+            element={<UserDashboard />}
+          />
 
-        <Route
-          path="/events"
-          element={<Events />}
-        />
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
 
-        <Route
-          path="/eventdetails/:id"
-          element={<EventDetails />}
-        />
+          <Route
+            path="/organizereq"
+            element={<OrganizeEvent />}
+          />
 
-        <Route
-          path="/booktickets"
-          element={<BookTickets />}
-        />
+          <Route
+            path="/events"
+            element={<Events />}
+          />
 
-        <Route
-          path="/mybookings"
-          element={<MyBookings />}
-        />
+          <Route
+            path="/eventdetails/:id"
+            element={<EventDetails />}
+          />
 
-        <Route
-          path="/contact"
-          element={<Contact />}
-        />
+          <Route
+            path="/booktickets"
+            element={<BookTickets />}
+          />
 
-       
+          <Route
+            path="/mybookings"
+            element={<MyBookings />}
+          />
 
-        <Route
-          path="/about"
-          element={<About />}
-        />
+          <Route
+            path="/contact"
+            element={<Contact />}
+          />
 
-        <Route
-          path="/signout"
-          element={<SignOut />}
-        />
+          <Route
+            path="/about"
+            element={<About />}
+          />
+
+          <Route
+            path="/signout"
+            element={<SignOut />}
+          />
+
+        </Route>
+
       </Route>
+
     </Routes>
   );
 }

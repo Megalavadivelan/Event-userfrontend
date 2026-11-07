@@ -1,11 +1,19 @@
+
 import "../styles/login.css";
-import { FcGoogle } from "react-icons/fc";
+
+import { GoogleLogin } from "@react-oauth/google";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import axios from "axios";
 
 function Login() {
+  console.log(
+  "GOOGLE CLIENT ID:",
+  import.meta.env.VITE_GOOGLE_CLIENT_ID
+);
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -18,6 +26,48 @@ function Login() {
     password: "",
   });
 
+  // =====================================================
+  // LOGIN PAGE / BROWSER BACK PROTECTION
+  // =====================================================
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+
+    if (token && user) {
+      navigate("/home", {
+        replace: true,
+      });
+
+      return;
+    }
+
+    window.history.replaceState(null, "", "/login");
+
+    const handlePopState = () => {
+      const currentToken = localStorage.getItem("token");
+      const currentUser = localStorage.getItem("user");
+
+      if (!currentToken || !currentUser) {
+        window.history.replaceState(null, "", "/login");
+
+        navigate("/login", {
+          replace: true,
+        });
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [navigate]);
+
+  // =====================================================
+  // NORMAL EMAIL / PASSWORD LOGIN
+  // =====================================================
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -28,9 +78,7 @@ function Login() {
 
     let hasError = false;
 
-    // =========================
     // EMAIL VALIDATION
-    // =========================
 
     if (!email.trim()) {
       newErrors.email = "Email is required";
@@ -41,6 +89,8 @@ function Login() {
       newErrors.email = "Enter a valid email";
       hasError = true;
     }
+
+    // PASSWORD VALIDATION
 
     if (!password) {
       newErrors.password = "Password is required";
@@ -53,14 +103,11 @@ function Login() {
 
     setErrors(newErrors);
 
-    // Stop if validation error
     if (hasError) {
       return;
     }
 
-    // =========================
     // BACKEND LOGIN
-    // =========================
 
     try {
       const response = await axios.post(
@@ -73,55 +120,50 @@ function Login() {
 
       console.log("Login Response:", response.data);
 
-      // =========================
-      // LOGIN SUCCESS
-      // =========================
-
       if (response.data.success) {
         setErrors({
           email: "",
           password: "",
         });
 
-        // Store JWT token
+        if (!response.data.token) {
+          setErrors({
+            email:
+              "Login successful but authentication token was not received.",
+            password: "",
+          });
+
+          return;
+        }
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
         localStorage.setItem(
           "token",
           response.data.token
         );
 
-        // Store user information
         localStorage.setItem(
           "user",
           JSON.stringify(response.data.user)
         );
 
+        console.log("Logged-in User:", response.data.user);
+
         alert("Login Successful!");
 
-        // Go to Role Selection
-        navigate("/roleselection");
-      }
-
-      // =========================
-      // LOGIN FAILED
-      // =========================
-
-      else {
+        navigate("/home", {
+          replace: true,
+        });
+      } else {
         const message =
           response.data.message || "Login failed";
 
-        if (
-          message.toLowerCase().includes("password")
-        ) {
+        if (message.toLowerCase().includes("password")) {
           setErrors({
             email: "",
             password: message,
-          });
-        } else if (
-          message.toLowerCase().includes("user")
-        ) {
-          setErrors({
-            email: message,
-            password: "",
           });
         } else {
           setErrors({
@@ -135,8 +177,7 @@ function Login() {
 
       if (error.response) {
         const message =
-          error.response.data.message ||
-          "Login failed";
+          error.response.data.message || "Login failed";
 
         setErrors({
           email: message,
@@ -151,51 +192,96 @@ function Login() {
     }
   };
 
+  // =====================================================
+  // GOOGLE LOGIN
+  // =====================================================
+
+  const handleGoogleLogin = async (credentialResponse) => {
+    try {
+      const credential = credentialResponse.credential;
+
+      if (!credential) {
+        alert("Google verification failed. Please try again.");
+        return;
+      }
+
+      const response = await axios.post(
+        "https://user-api-iota-six.vercel.app/auth/google",
+        {
+          credential: credential,
+        }
+      );
+
+      console.log("Google Login Response:", response.data);
+
+      if (response.data.success && response.data.token) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        localStorage.setItem(
+          "token",
+          response.data.token
+        );
+
+        localStorage.setItem(
+          "user",
+          JSON.stringify(response.data.user)
+        );
+
+        alert("Google Login Successful!");
+
+        navigate("/home", {
+          replace: true,
+        });
+      } else {
+        alert(
+          response.data.message || "Google Login Failed"
+        );
+      }
+    } catch (error) {
+      console.error("Google Login Error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to connect to Google Login server"
+      );
+    }
+  };
+
+  // =====================================================
+  // UI
+  // =====================================================
+
   return (
     <div className="login-container">
 
-      {/* =================================
-          BACKGROUND GEOMETRIC SHAPES
-      ================================= */}
+      {/* BACKGROUND GEOMETRIC SHAPES */}
 
       <div className="background-shapes">
 
         <div className="shape shape-one"></div>
-
         <div className="shape shape-two"></div>
-
         <div className="shape shape-three"></div>
-
         <div className="shape shape-four"></div>
-
         <div className="shape shape-five"></div>
-
         <div className="shape shape-six"></div>
-
         <div className="shape shape-seven"></div>
 
         <div className="glow glow-one"></div>
-
         <div className="glow glow-two"></div>
-
         <div className="glow glow-three"></div>
 
         <div className="star star-one">✦</div>
-
         <div className="star star-two">✦</div>
-
         <div className="star star-three">✦</div>
 
       </div>
 
-
-      {/* =================================
-          LOGIN CARD
-      ================================= */}
+      {/* LOGIN CARD */}
 
       <div className="sign-in">
 
-        {/* Heading */}
+        {/* HEADING */}
 
         <div className="detail1">
 
@@ -209,10 +295,7 @@ function Login() {
 
         </div>
 
-
-        {/* =================================
-            LOGIN FORM
-        ================================= */}
+        {/* LOGIN FORM */}
 
         <form onSubmit={handleLogin}>
 
@@ -242,7 +325,6 @@ function Login() {
 
           </div>
 
-
           {/* PASSWORD */}
 
           <div className="input-row">
@@ -250,11 +332,7 @@ function Login() {
             <div className="password-container">
 
               <input
-                type={
-                  showPassword
-                    ? "text"
-                    : "password"
-                }
+                type={showPassword ? "text" : "password"}
                 placeholder="Enter Password"
                 value={password}
                 onChange={(e) => {
@@ -273,9 +351,7 @@ function Login() {
                 type="button"
                 className="password-eye"
                 onClick={() =>
-                  setShowPassword(
-                    !showPassword
-                  )
+                  setShowPassword(!showPassword)
                 }
                 aria-label={
                   showPassword
@@ -283,11 +359,13 @@ function Login() {
                     : "Show password"
                 }
               >
+
                 {showPassword ? (
                   <FaEyeSlash />
                 ) : (
                   <FaEye />
                 )}
+
               </button>
 
             </div>
@@ -300,7 +378,6 @@ function Login() {
 
           </div>
 
-
           {/* LOGIN BUTTON */}
 
           <button
@@ -312,31 +389,27 @@ function Login() {
 
         </form>
 
-
-        {/* =================================
-            GOOGLE LOGIN
-        ================================= */}
+        {/* GOOGLE LOGIN */}
 
         <p className="para1">
           ------ or continue with ------
         </p>
 
-        <button
-          id="google"
-          type="button"
-        >
-          <FcGoogle size={20} />
+        <div id="google">
+          <GoogleLogin
+            onSuccess={handleGoogleLogin}
+            onError={() => {
+              alert("Google Login Failed. Please try again.");
+            }}
+            theme="outline"
+            size="large"
+            text="continue_with"
+            shape="rectangular"
+            width="300"
+          />
+        </div>
 
-          <span>
-            Continue With Google
-          </span>
-
-        </button>
-
-
-        {/* =================================
-            SIGN UP
-        ================================= */}
+        {/* SIGN UP */}
 
         <p className="signup-text">
 
@@ -345,9 +418,7 @@ function Login() {
           <button
             type="button"
             id="btn2"
-            onClick={() =>
-              navigate("/signup")
-            }
+            onClick={() => navigate("/signup")}
           >
             Sign-Up
           </button>
