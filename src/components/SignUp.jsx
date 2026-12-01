@@ -106,7 +106,7 @@ function Signup() {
     try {
 
       const response = await axios.post(
-        https://event-userbackend.vercel.app//signup/create",
+        https://event-userbackend.vercel.app/signup/create",
         {
           name: name.trim(),
           email: email.trim(),
