@@ -39,7 +39,7 @@ try {
   setLoading(true);
 
   const response = await axios.post(
-    "https://userapi-alpha-nine.vercel.app/organizer-requests/create",
+    "https://event-userbackend.vercel.app/organizer-requests/create",
     formData,
     {
       headers: {

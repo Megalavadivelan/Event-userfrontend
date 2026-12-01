@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import "../styles/Contact.css";
 
-const API_URL = "https://userapi-alpha-nine.vercel.app";
+const API_URL = "https://event-userbackend.vercel.app/";
 
 const Contact = () => {
   const [formData, setFormData] = useState({

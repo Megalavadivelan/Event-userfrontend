@@ -12,7 +12,7 @@ import axios from "axios";
 import "../styles/BookTickets.css";
 
 const BOOKING_API =
-  "https://userapi-alpha-nine.vercel.app/booking/create";
+  "https://event-userbackend.vercel.app/booking/create";
 
 const BookTickets = () => {
   const navigate =
