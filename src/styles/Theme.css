@@ -1,0 +1,262 @@
+html[data-theme="light"] {
+  color-scheme: light;
+  --theme-page: #f5f3f9;
+  --theme-surface: #ffffff;
+  --theme-surface-alt: #f0ebf7;
+  --theme-text: #292235;
+  --theme-muted: #655d70;
+  --theme-border: #ded5e9;
+  --theme-accent: #7638b5;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background: var(--theme-page);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] body {
+  min-height: 100%;
+}
+
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(147, 90, 202, 0.1), transparent 32%),
+    linear-gradient(135deg, #faf9fc, #f1edf7);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) :is(h1, h2, h3, h4, p, label, strong) {
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .navbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--theme-border);
+  box-shadow: 0 5px 22px rgba(48, 34, 65, 0.1);
+}
+
+html[data-theme="light"] .logo-text,
+html[data-theme="light"] .nav-link,
+html[data-theme="light"] .events-button {
+  color: var(--theme-text);
+  text-shadow: none;
+}
+
+html[data-theme="light"] .nav-link:hover,
+html[data-theme="light"] .events-button:hover {
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] .events-menu {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  box-shadow: 0 12px 32px rgba(48, 34, 65, 0.16);
+}
+
+html[data-theme="light"] .dropdown-item {
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .dropdown-item:hover {
+  color: var(--theme-accent);
+  background: var(--theme-surface-alt);
+}
+
+html[data-theme="light"] .signout-button {
+  color: var(--theme-text);
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] :is(
+  .event-card,
+  .event-card-content,
+  .event-content,
+  .home-event-card,
+  .organizer-card,
+  .about-card,
+  .contact-info-card,
+  .contact-form-container,
+  .event-details-card,
+  .information-box,
+  .booking-event-card,
+  .booking-section,
+  .booking-summary,
+  .attendee-card,
+  .booking-row-card,
+  .empty-bookings,
+  .booking-modal,
+  .event-form,
+  .filter-drawer,
+  .signout-card,
+  .login-container .sign-in,
+  .signup-container .sign-in,
+  .admin-login-box
+) {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+  box-shadow: 0 12px 32px rgba(48, 34, 65, 0.1);
+}
+
+html[data-theme="light"] :is(
+  .events-title,
+  .event-details-content h1
+) {
+  background: none;
+  color: var(--theme-text);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) :is(input, textarea, select) {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) input::placeholder,
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) textarea::placeholder {
+  color: #81798b;
+}
+
+html[data-theme="light"] .search-container,
+html[data-theme="light"] .search-container input,
+html[data-theme="light"] .booking-modal .modal-close-btn {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] :is(
+  .hero-content p,
+  .section-heading-row p,
+  .organizers-heading p,
+  .event-count,
+  .active-filter-title,
+  .event-details-content p,
+  .booking-header p,
+  .booking-event-details,
+  .booking-section-title p,
+  .contact-description,
+  .contact-info-card p,
+  .contact-form-container p,
+  .about-hero > p,
+  .about-card p,
+  .header-description,
+  .booking-subtitle,
+  .empty-bookings p,
+  .signout-card p
+) {
+  color: var(--theme-muted);
+}
+
+html[data-theme="light"] .booking-info strong,
+html[data-theme="light"] .event-details-content strong,
+html[data-theme="light"] .event-card-content h2,
+html[data-theme="light"] .event-content h2,
+html[data-theme="light"] .about-card h3,
+html[data-theme="light"] .contact-info-card h3,
+html[data-theme="light"] .signout-card h1 {
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .booking-event-card,
+html[data-theme="light"] .booking-section,
+html[data-theme="light"] .booking-summary,
+html[data-theme="light"] .event-details-card,
+html[data-theme="light"] .event-card,
+html[data-theme="light"] .home-event-card,
+html[data-theme="light"] .organizer-card,
+html[data-theme="light"] .about-card,
+html[data-theme="light"] .contact-info-card,
+html[data-theme="light"] .contact-form-container,
+html[data-theme="light"] .event-form {
+  border: 1px solid var(--theme-border);
+}
+
+html[data-theme="light"] .booking-modal-overlay {
+  background: rgba(41, 34, 53, 0.35);
+}
+
+html[data-theme="light"] .sparkle,
+html[data-theme="light"] .home-sparkle,
+html[data-theme="light"] .about-sparkle,
+html[data-theme="light"] .signout-star {
+  opacity: 0.18;
+}

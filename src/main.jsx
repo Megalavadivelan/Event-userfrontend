@@ -4,6 +4,10 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App.jsx";
+import "./styles/Theme.css";
+
+document.documentElement.dataset.theme =
+  localStorage.getItem("theme") === "light" ? "light" : "dark";
 
 ReactDOM.createRoot(
   document.getElementById("root")

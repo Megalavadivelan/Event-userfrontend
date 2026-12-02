@@ -12,7 +12,7 @@ const Profile = () => {
   const [message, setMessage] = useState("");
 
   const [theme, setTheme] = useState(
-    localStorage.getItem("theme") || "dark"
+    localStorage.getItem("theme") === "light" ? "light" : "dark"
   );
 
   const [formData, setFormData] = useState({
@@ -53,6 +53,7 @@ const Profile = () => {
   // SAVE THEME
   useEffect(() => {
     localStorage.setItem("theme", theme);
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   // HANDLE INPUTS
