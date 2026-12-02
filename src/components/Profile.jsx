@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
@@ -6,9 +7,13 @@ const Profile = () => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
-
   const [profileImage, setProfileImage] = useState("");
   const [activeSection, setActiveSection] = useState("personal");
+  const [message, setMessage] = useState("");
+
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "dark"
+  );
 
   const [formData, setFormData] = useState({
     name: "",
@@ -18,16 +23,7 @@ const Profile = () => {
     bio: "",
   });
 
-  const [theme, setTheme] = useState(
-    localStorage.getItem("theme") || "dark"
-  );
-
-  const [message, setMessage] = useState("");
-
-  // =====================================================
-  // LOAD USER DATA
-  // =====================================================
-
+  // LOAD USER DETAILS
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
 
@@ -38,10 +34,7 @@ const Profile = () => {
         setUser(parsedUser);
 
         setFormData({
-          name:
-            parsedUser.name ||
-            parsedUser.username ||
-            "",
+          name: parsedUser.name || parsedUser.username || "",
           email: parsedUser.email || "",
           phone: parsedUser.phone || "",
           location: parsedUser.location || "",
@@ -49,40 +42,20 @@ const Profile = () => {
         });
 
         setProfileImage(
-          parsedUser.profileImage ||
-          parsedUser.image ||
-          ""
+          parsedUser.profileImage || parsedUser.image || ""
         );
       } catch (error) {
-        console.error(
-          "Failed to read user data:",
-          error
-        );
+        console.error("Failed to read user data:", error);
       }
     }
   }, []);
 
-  // =====================================================
-  // THEME
-  // =====================================================
-
+  // SAVE THEME
   useEffect(() => {
-    document.body.classList.remove(
-      "light-theme",
-      "dark-theme"
-    );
-
-    document.body.classList.add(
-      `${theme}-theme`
-    );
-
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  // =====================================================
-  // INPUT CHANGE
-  // =====================================================
-
+  // HANDLE INPUTS
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -92,10 +65,7 @@ const Profile = () => {
     }));
   };
 
-  // =====================================================
-  // PROFILE IMAGE
-  // =====================================================
-
+  // PROFILE IMAGE UPLOAD
   const handleImageChange = (e) => {
     const file = e.target.files[0];
 
@@ -115,310 +85,224 @@ const Profile = () => {
     reader.readAsDataURL(file);
   };
 
-  // =====================================================
-  // SAVE PROFILE
-  // =====================================================
-
-  const handleSave = () => {
-    const updatedUser = {
-      ...user,
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone,
-      location: formData.location,
-      bio: formData.bio,
-      profileImage: profileImage,
-    };
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify(updatedUser)
-    );
-
-    setUser(updatedUser);
-
-    setMessage("Profile updated successfully!");
-
-    setTimeout(() => {
-      setMessage("");
-    }, 2500);
-  };
-
-  // =====================================================
-  // INITIALS
-  // =====================================================
-
+  // GET USER INITIALS
   const getInitials = () => {
-    if (!formData.name) return "U";
+    if (!formData.name.trim()) return "U";
 
     return formData.name
-      .split(" ")
+      .trim()
+      .split(/\s+/)
       .map((word) => word.charAt(0))
       .join("")
       .substring(0, 2)
       .toUpperCase();
   };
 
-  // =====================================================
-  // LOGOUT
-  // =====================================================
+  // SAVE PROFILE
+  const handleSave = () => {
+    const updatedUser = {
+      ...user,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      location: formData.location.trim(),
+      bio: formData.bio.trim(),
+      profileImage,
+    };
 
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setUser(updatedUser);
+
+    setMessage("Profile updated successfully!");
+
+    setTimeout(() => {
+      setMessage("");
+    }, 3000);
+  };
+
+  // SIGN OUT
   const handleLogout = () => {
     localStorage.removeItem("user");
-    navigate("/");
+    localStorage.removeItem("token");
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
   };
 
   return (
-    <div className="profile-page">
+    <div className={`profile-page ${theme}-theme`}>
+      <div className="profile-bg-glow profile-glow-one"></div>
+      <div className="profile-bg-glow profile-glow-two"></div>
+      <div className="profile-bg-grid"></div>
 
-      {/* BACKGROUND SPARKLES */}
-
-      <div className="profile-sparkle sparkle-one"></div>
-      <div className="profile-sparkle sparkle-two"></div>
-      <div className="profile-sparkle sparkle-three"></div>
-      <div className="profile-sparkle sparkle-four"></div>
-      <div className="profile-sparkle sparkle-five"></div>
-
-      {/* =================================================
-          PROFILE HEADER
-      ================================================= */}
-
-      <div className="profile-header">
+      {/* PAGE HEADER */}
+      <header className="profile-header">
         <div>
-          <p className="profile-small-title">
-            ACCOUNT
-          </p>
+          <span className="profile-eyebrow">
+            <span className="eyebrow-star">✦</span> EVENTORA ACCOUNT
+          </span>
 
           <h1>
-            My Profile
+            My <span>Profile</span>
           </h1>
 
-          <p className="profile-subtitle">
-            Manage your Eventora account and preferences
-          </p>
+          <p>Manage your personal information and account preferences.</p>
         </div>
-      </div>
 
-      {/* =================================================
-          MAIN PROFILE LAYOUT
-      ================================================= */}
+        <button
+          className="profile-back-button"
+          onClick={() => navigate("/home")}
+        >
+          <span>←</span> Back to Home
+        </button>
+      </header>
 
-      <div className="profile-layout">
+      {/* MAIN CONTENT */}
+      <main className="profile-layout">
 
-        {/* =================================================
-            LEFT PROFILE CARD
-        ================================================= */}
+        {/* LEFT PROFILE CARD */}
+        <aside className="profile-sidebar">
+          <div className="profile-card">
 
-        <div className="profile-card">
+            <div className="profile-card-top">
+              <span className="profile-member-tag">
+                ✦ EVENTORA MEMBER
+              </span>
+              <span className="profile-online-dot"></span>
+            </div>
 
-          <div className="profile-image-wrapper">
-
-            {profileImage ? (
-              <img
-                src={profileImage}
-                alt="Profile"
-                className="profile-image"
-              />
-            ) : (
-              <div className="profile-initials">
-                {getInitials()}
+            <div className="profile-avatar-area">
+              <div className="profile-avatar">
+                {profileImage ? (
+                  <img src={profileImage} alt="Profile" />
+                ) : (
+                  <span>{getInitials()}</span>
+                )}
               </div>
-            )}
 
-            <label
-              htmlFor="profile-image-upload"
-              className="image-upload-button"
-            >
-              📷
-            </label>
+              <label
+                htmlFor="profile-image-upload"
+                className="profile-camera-button"
+                title="Change profile picture"
+              >
+                📷
+              </label>
 
-            <input
-              id="profile-image-upload"
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              hidden
-            />
+              <input
+                id="profile-image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                hidden
+              />
+            </div>
 
-          </div>
+            <h2>{formData.name || "Eventora User"}</h2>
 
-          <h2>
-            {formData.name || "User"}
-          </h2>
+            <p className="profile-user-email">
+              {formData.email || "Add your email address"}
+            </p>
 
-          <p className="profile-email">
-            {formData.email || "Email not available"}
-          </p>
+            <div className="profile-status">
+              <span></span> Active Account
+            </div>
 
-          <div className="profile-divider"></div>
+            <div className="profile-sidebar-divider"></div>
 
-          <div className="profile-account-status">
-            <span className="status-dot"></span>
+            <div className="profile-mini-info">
+              <div>
+                <span className="mini-info-icon">🎟️</span>
+                <span>Event Enthusiast</span>
+              </div>
 
-            <span>
-              Active Account
-            </span>
-          </div>
-
-          <button
-            className="logout-profile-button"
-            onClick={handleLogout}
-          >
-            Sign Out
-          </button>
-
-        </div>
-
-        {/* =================================================
-            RIGHT SIDE
-        ================================================= */}
-
-        <div className="profile-content">
-
-          {/* =================================================
-              SIDE MENU
-          ================================================= */}
-
-          <div className="profile-menu">
+              <div>
+                <span className="mini-info-icon">✦</span>
+                <span>Member of Eventora</span>
+              </div>
+            </div>
 
             <button
-              className={
-                activeSection === "personal"
-                  ? "profile-menu-item active"
-                  : "profile-menu-item"
-              }
-              onClick={() =>
-                setActiveSection("personal")
-              }
+              className="profile-logout-button"
+              onClick={handleLogout}
             >
-              <span className="menu-icon">
-                👤
-              </span>
+              <span>↪</span> Sign Out
+            </button>
+          </div>
 
-              <span>
-                Personal Information
-              </span>
+          <div className="profile-help-card">
+            <span className="help-icon">✦</span>
+            <h3>Make Every Moment Special</h3>
+            <p>Discover events, create memories and enjoy experiences with Eventora.</p>
+            <button onClick={() => navigate("/events")}>
+              Explore Events →
+            </button>
+          </div>
+        </aside>
 
-              <span className="menu-arrow">
-                →
-              </span>
+        {/* RIGHT CONTENT */}
+        <section className="profile-content">
+
+          {/* NAVIGATION TABS */}
+          <div className="profile-menu">
+            <button
+              className={activeSection === "personal" ? "profile-menu-item active" : "profile-menu-item"}
+              onClick={() => setActiveSection("personal")}
+            >
+              <span className="profile-menu-icon">♙</span>
+              <span>Personal Info</span>
             </button>
 
             <button
               className="profile-menu-item"
-              onClick={() =>
-                navigate("/bookings/my-bookings")
-              }
+              onClick={() => navigate("/mybookings")}
             >
-              <span className="menu-icon">
-                🎟️
-              </span>
-
-              <span>
-                My Bookings
-              </span>
-
-              <span className="menu-arrow">
-                →
-              </span>
+              <span className="profile-menu-icon">🎟</span>
+              <span>My Bookings</span>
             </button>
 
             <button
-              className={
-                activeSection === "theme"
-                  ? "profile-menu-item active"
-                  : "profile-menu-item"
-              }
-              onClick={() =>
-                setActiveSection("theme")
-              }
+              className={activeSection === "theme" ? "profile-menu-item active" : "profile-menu-item"}
+              onClick={() => setActiveSection("theme")}
             >
-              <span className="menu-icon">
-                🎨
-              </span>
-
-              <span>
-                Theme
-              </span>
-
-              <span className="menu-arrow">
-                →
-              </span>
+              <span className="profile-menu-icon">◐</span>
+              <span>Appearance</span>
             </button>
 
             <button
-              className={
-                activeSection === "account"
-                  ? "profile-menu-item active"
-                  : "profile-menu-item"
-              }
-              onClick={() =>
-                setActiveSection("account")
-              }
+              className={activeSection === "account" ? "profile-menu-item active" : "profile-menu-item"}
+              onClick={() => setActiveSection("account")}
             >
-              <span className="menu-icon">
-                ⚙️
-              </span>
-
-              <span>
-                Account Settings
-              </span>
-
-              <span className="menu-arrow">
-                →
-              </span>
+              <span className="profile-menu-icon">⚙</span>
+              <span>Settings</span>
             </button>
-
           </div>
 
-          {/* =================================================
-              PERSONAL INFORMATION
-          ================================================= */}
-
+          {/* PERSONAL INFORMATION */}
           {activeSection === "personal" && (
             <div className="profile-section-card">
-
-              <div className="section-heading">
+              <div className="profile-section-heading">
                 <div>
-                  <h2>
-                    Personal Information
-                  </h2>
-
-                  <p>
-                    Update your personal details
-                  </p>
+                  <span className="profile-section-label">YOUR DETAILS</span>
+                  <h2>Personal Information</h2>
+                  <p>Keep your profile information up to date.</p>
                 </div>
 
-                <span className="section-icon">
-                  👤
-                </span>
+                <div className="profile-heading-icon">♙</div>
               </div>
 
               <div className="profile-form">
-
-                {/* NAME */}
-
-                <div className="form-group">
-                  <label>
-                    Full Name
-                  </label>
-
+                <div className="profile-form-group">
+                  <label>Full Name</label>
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Enter your name"
+                    placeholder="Enter your full name"
                   />
                 </div>
 
-                {/* EMAIL */}
-
-                <div className="form-group">
-                  <label>
-                    Email Address
-                  </label>
-
+                <div className="profile-form-group">
+                  <label>Email Address</label>
                   <input
                     type="email"
                     name="email"
@@ -428,13 +312,8 @@ const Profile = () => {
                   />
                 </div>
 
-                {/* PHONE */}
-
-                <div className="form-group">
-                  <label>
-                    Phone Number
-                  </label>
-
+                <div className="profile-form-group">
+                  <label>Phone Number</label>
                   <input
                     type="tel"
                     name="phone"
@@ -444,13 +323,8 @@ const Profile = () => {
                   />
                 </div>
 
-                {/* LOCATION */}
-
-                <div className="form-group">
-                  <label>
-                    Location
-                  </label>
-
+                <div className="profile-form-group">
+                  <label>Location</label>
                   <input
                     type="text"
                     name="location"
@@ -460,226 +334,148 @@ const Profile = () => {
                   />
                 </div>
 
-                {/* BIO */}
-
-                <div className="form-group full-width">
-                  <label>
-                    About Me
-                  </label>
-
+                <div className="profile-form-group profile-full-width">
+                  <label>About Me</label>
                   <textarea
                     name="bio"
                     value={formData.bio}
                     onChange={handleChange}
-                    placeholder="Tell something about yourself..."
+                    placeholder="Tell us something about yourself..."
                     rows="4"
                   />
                 </div>
-
               </div>
 
-              <div className="save-section">
-
+              <div className="profile-save-area">
                 {message && (
-                  <span className="success-message">
+                  <span className="profile-success-message">
                     ✓ {message}
                   </span>
                 )}
 
                 <button
-                  className="save-profile-button"
+                  className="profile-save-button"
                   onClick={handleSave}
                 >
-                  Save Changes
-                  <span>→</span>
+                  Save Changes <span>→</span>
                 </button>
-
               </div>
-
             </div>
           )}
 
-          {/* =================================================
-              THEME
-          ================================================= */}
-
+          {/* APPEARANCE */}
           {activeSection === "theme" && (
             <div className="profile-section-card">
-
-              <div className="section-heading">
+              <div className="profile-section-heading">
                 <div>
-                  <h2>
-                    Appearance
-                  </h2>
-
-                  <p>
-                    Choose how Eventora looks for you
-                  </p>
+                  <span className="profile-section-label">PERSONALIZE</span>
+                  <h2>Appearance</h2>
+                  <p>Choose your preferred Eventora experience.</p>
                 </div>
 
-                <span className="section-icon">
-                  🎨
-                </span>
+                <div className="profile-heading-icon">◐</div>
               </div>
 
-              <div className="theme-options">
-
+              <div className="profile-theme-options">
                 <button
-                  className={
-                    theme === "dark"
-                      ? "theme-option selected"
-                      : "theme-option"
-                  }
-                  onClick={() =>
-                    setTheme("dark")
-                  }
+                  className={theme === "dark" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("dark")}
                 >
-                  <div className="theme-preview dark-preview">
+                  <div className="profile-theme-preview dark-preview">
                     <span>🌙</span>
+                    <div></div>
+                    <div></div>
                   </div>
 
-                  <div>
-                    <h3>
-                      Dark
-                    </h3>
-
-                    <p>
-                      Purple glow dark interface
-                    </p>
+                  <div className="profile-theme-description">
+                    <h3>Dark Mode</h3>
+                    <p>Elegant dark interface with violet accents.</p>
                   </div>
 
                   {theme === "dark" && (
-                    <span className="theme-check">
-                      ✓
-                    </span>
+                    <span className="profile-theme-check">✓</span>
                   )}
                 </button>
 
                 <button
-                  className={
-                    theme === "light"
-                      ? "theme-option selected"
-                      : "theme-option"
-                  }
-                  onClick={() =>
-                    setTheme("light")
-                  }
+                  className={theme === "light" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("light")}
                 >
-                  <div className="theme-preview light-preview">
+                  <div className="profile-theme-preview light-preview">
                     <span>☀️</span>
+                    <div></div>
+                    <div></div>
                   </div>
 
-                  <div>
-                    <h3>
-                      Light
-                    </h3>
-
-                    <p>
-                      Clean bright interface
-                    </p>
+                  <div className="profile-theme-description">
+                    <h3>Light Mode</h3>
+                    <p>A clean and bright browsing experience.</p>
                   </div>
 
                   {theme === "light" && (
-                    <span className="theme-check">
-                      ✓
-                    </span>
+                    <span className="profile-theme-check">✓</span>
                   )}
                 </button>
-
               </div>
-
             </div>
           )}
 
-          {/* =================================================
-              ACCOUNT SETTINGS
-          ================================================= */}
-
+          {/* ACCOUNT SETTINGS */}
           {activeSection === "account" && (
             <div className="profile-section-card">
-
-              <div className="section-heading">
+              <div className="profile-section-heading">
                 <div>
-                  <h2>
-                    Account Settings
-                  </h2>
-
-                  <p>
-                    Manage your Eventora account
-                  </p>
+                  <span className="profile-section-label">ACCOUNT CONTROL</span>
+                  <h2>Account Settings</h2>
+                  <p>Manage your Eventora account.</p>
                 </div>
 
-                <span className="section-icon">
-                  ⚙️
-                </span>
+                <div className="profile-heading-icon">⚙</div>
               </div>
 
-              <div className="account-settings">
-
-                <div className="setting-row">
-                  <div>
-                    <h3>
-                      Account Status
-                    </h3>
-
-                    <p>
-                      Your account is currently active.
-                    </p>
+              <div className="profile-settings-list">
+                <div className="profile-setting-row">
+                  <div className="profile-setting-icon">✓</div>
+                  <div className="profile-setting-info">
+                    <h3>Account Status</h3>
+                    <p>Your account is currently active.</p>
                   </div>
-
-                  <span className="active-badge">
-                    Active
-                  </span>
+                  <span className="profile-active-badge">Active</span>
                 </div>
 
-                <div className="setting-row">
-                  <div>
-                    <h3>
-                      My Bookings
-                    </h3>
-
-                    <p>
-                      View all events you have booked.
-                    </p>
+                <div className="profile-setting-row">
+                  <div className="profile-setting-icon">🎟</div>
+                  <div className="profile-setting-info">
+                    <h3>My Bookings</h3>
+                    <p>View and manage your event bookings.</p>
                   </div>
-
                   <button
-                    className="small-action-button"
-                    onClick={() =>
-                      navigate("/bookings/my-bookings")
-                    }
+                    className="profile-small-button"
+                    onClick={() => navigate("/mybookings")}
                   >
-                    View
+                    View →
                   </button>
                 </div>
 
-                <div className="setting-row danger-row">
-                  <div>
-                    <h3>
-                      Sign Out
-                    </h3>
-
-                    <p>
-                      Sign out from your Eventora account.
-                    </p>
+                <div className="profile-setting-row">
+                  <div className="profile-setting-icon">↪</div>
+                  <div className="profile-setting-info">
+                    <h3>Sign Out</h3>
+                    <p>Sign out from your Eventora account.</p>
                   </div>
-
                   <button
-                    className="danger-button"
+                    className="profile-danger-button"
                     onClick={handleLogout}
                   >
                     Sign Out
                   </button>
                 </div>
-
               </div>
-
             </div>
           )}
 
-        </div>
-
-      </div>
+        </section>
+      </main>
     </div>
   );
 };
