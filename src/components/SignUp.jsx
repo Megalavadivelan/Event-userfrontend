@@ -127,7 +127,7 @@ function Signup() {
 
       if (response.data.success) {
 
-        alert("Signup Successful!");
+        alert("Signup successful! Please log in.");
 
 
         // Store user information
@@ -149,7 +149,7 @@ function Signup() {
         // GO TO ROLE SELECTION
         // =========================
 
-        navigate("/roleselection");
+        navigate("/login");
 
       }
 

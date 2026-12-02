@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../styles/NavBar.css";
 
-const API_URL = "https://event-userbackend.vercel.app/";
+const API_URL = "https://event-userbackend.vercel.app";
 
 const Navbar = () => {
   const [eventOpen, setEventOpen] = useState(false);

@@ -335,17 +335,17 @@ function AdminLogin() {
         </form>
 
         {/* =========================
-            BACK TO ROLE SELECTION
+            BACK TO LOGIN
         ========================== */}
 
         <button
           type="button"
           className="back-role-button"
           onClick={() =>
-            navigate("/roleselection")
+            navigate("/login")
           }
         >
-          ← Back to Role Selection
+          ← Back to Login
         </button>
 
       </div>
