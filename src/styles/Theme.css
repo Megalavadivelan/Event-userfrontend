@@ -1,12 +1,12 @@
 html[data-theme="light"] {
   color-scheme: light;
-  --theme-page: #f5f3f9;
+  --theme-page: #f3f0f7;
   --theme-surface: #ffffff;
-  --theme-surface-alt: #f0ebf7;
-  --theme-text: #292235;
-  --theme-muted: #655d70;
-  --theme-border: #ded5e9;
-  --theme-accent: #7638b5;
+  --theme-surface-alt: #ece7f2;
+  --theme-text: #251d2e;
+  --theme-muted: #51485d;
+  --theme-border: #c9bdd6;
+  --theme-accent: #6d329f;
 }
 
 html[data-theme="light"],
@@ -36,8 +36,8 @@ html[data-theme="light"] :is(
   .admin-login-container
 ) {
   background:
-    radial-gradient(circle at 12% 12%, rgba(147, 90, 202, 0.1), transparent 32%),
-    linear-gradient(135deg, #faf9fc, #f1edf7);
+    radial-gradient(circle at 12% 12%, rgba(147, 90, 202, 0.09), transparent 32%),
+    linear-gradient(135deg, #f9f7fb, #efebf4);
   color: var(--theme-text);
 }
 
@@ -157,7 +157,30 @@ html[data-theme="light"] :is(
 ) :is(input, textarea, select) {
   background: var(--theme-surface);
   color: var(--theme-text);
-  border-color: var(--theme-border);
+  border-color: #b9acc9;
+  box-shadow: 0 1px 3px rgba(48, 34, 65, 0.06);
+}
+
+html[data-theme="light"] :is(
+  .hero,
+  .home-highlights,
+  .events-page,
+  .event-details-page,
+  .booking-page,
+  .booking-error-page,
+  .my-bookings-page,
+  .about-page,
+  .contact-page,
+  .organize-page,
+  .signout-page,
+  .login-container,
+  .signup-container,
+  .admin-login-container
+) :is(input, textarea, select):focus {
+  border-color: var(--theme-accent);
+  outline: 2px solid rgba(109, 50, 159, 0.15);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(109, 50, 159, 0.12);
 }
 
 html[data-theme="light"] :is(
@@ -201,6 +224,237 @@ html[data-theme="light"] .booking-modal .modal-close-btn {
   background: var(--theme-surface);
   color: var(--theme-text);
   border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .profile-page.light-theme {
+  --profile-bg: var(--theme-page);
+  --profile-card: var(--theme-surface);
+  --profile-card-secondary: var(--theme-surface);
+  --profile-text: var(--theme-text);
+  --profile-muted: var(--theme-muted);
+  --profile-border: var(--theme-border);
+  --profile-input: var(--theme-surface);
+  --profile-accent: var(--theme-accent);
+  --profile-accent-light: #63328a;
+  --profile-accent-dark: #512276;
+}
+
+html[data-theme="light"] :is(
+  .hero-small-title,
+  .section-small-title,
+  .small-title,
+  .contact-small-title,
+  .about-badge,
+  .section-tag,
+  .booking-small-title,
+  .booking-event-category
+) {
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] :is(
+  .hero-content h1 span,
+  .section-heading-row h2 span,
+  .organizers-heading h2 span,
+  .about-hero h1 span,
+  .section-heading h2 strong,
+  .contact-hero h1 span,
+  .profile-page.light-theme .profile-header h1 span
+) {
+  background: none;
+  color: var(--theme-accent);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-theme="light"] .hero-stat span,
+html[data-theme="light"] .home-event-meta span,
+html[data-theme="light"] .organizer-user span,
+html[data-theme="light"] .ticket-count span,
+html[data-theme="light"] .ticket-limit,
+html[data-theme="light"] .attendee-header span,
+html[data-theme="light"] .summary-left span,
+html[data-theme="light"] .summary-middle span {
+  color: var(--theme-muted);
+}
+
+html[data-theme="light"] .hero .organize-btn,
+html[data-theme="light"] .view-all-btn {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-accent);
+  box-shadow: 0 4px 12px rgba(48, 34, 65, 0.08);
+}
+
+html[data-theme="light"] .hero .organize-btn:hover,
+html[data-theme="light"] .view-all-btn:hover {
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] .hero-floating-card span {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+html[data-theme="light"] .hero-floating-card strong {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .home-event-bottom button {
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-border);
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] .home-event-bottom button:hover {
+  background: #e2d7ee;
+}
+
+html[data-theme="light"] .home-event-bottom strong,
+html[data-theme="light"] .event-price {
+  color: #5a2a82;
+}
+
+html[data-theme="light"] .category-item {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .category-item h3,
+html[data-theme="light"] .category-item span {
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .about-secondary-btn {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .about-cta {
+  background: linear-gradient(135deg, #eee7f5, #f8f6fa);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .cta-content > span,
+html[data-theme="light"] .cta-content h2 strong {
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] .cta-content p {
+  color: var(--theme-muted);
+}
+
+html[data-theme="light"] .contact-hero,
+html[data-theme="light"] .contact-bottom {
+  background: linear-gradient(135deg, #f6f2fa, #ece7f2);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .contact-success {
+  background: #e8f5ec;
+  border-color: #9bc9a8;
+  color: #205b32;
+}
+
+html[data-theme="light"] .contact-error {
+  background: #fcebed;
+  border-color: #e7aab2;
+  color: #8c2431;
+}
+
+html[data-theme="light"] .filter-tag {
+  background: #eee6f6;
+  border-color: #cbb5df;
+  color: #4d286e;
+}
+
+html[data-theme="light"] .clear-all-filter,
+html[data-theme="light"] .filter-header-icon {
+  color: var(--theme-accent);
+}
+
+html[data-theme="light"] .filter-option {
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .filter-option:hover {
+  background: var(--theme-surface-alt);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .filter-section,
+html[data-theme="light"] .filter-header {
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .filter-footer {
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .custom-radio {
+  border-color: #9281a5;
+}
+
+html[data-theme="light"] .filter-button,
+html[data-theme="light"] .close-filter,
+html[data-theme="light"] .drawer-clear-btn {
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .filter-button:hover,
+html[data-theme="light"] .close-filter:hover,
+html[data-theme="light"] .drawer-clear-btn:hover {
+  background: #e2d7ee;
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .events-page .view-event-btn {
+  background: #eee6f6;
+  border-color: #b9a2cf;
+  color: #4d286e;
+}
+
+html[data-theme="light"] .events-page .view-event-btn:hover {
+  background: var(--theme-accent);
+  border-color: var(--theme-accent);
+  color: #ffffff;
+}
+
+html[data-theme="light"] .organize-page .input-group select option {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+html[data-theme="light"] .organize-page input[type="date"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] .organize-page .event-form,
+html[data-theme="light"] .contact-page .contact-form-container,
+html[data-theme="light"] .about-page .about-card,
+html[data-theme="light"] .about-page .category-item {
+  border-color: var(--theme-border);
+}
+
+html[data-theme="light"] .event-details-page .booking-section {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .event-details-image-section,
+html[data-theme="light"] .event-details-image-placeholder {
+  background: linear-gradient(135deg, #eee9f4, #e4dceb);
+}
+
+html[data-theme="light"] .signout-card .cancel-button {
+  background: var(--theme-surface-alt);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
 }
 
 html[data-theme="light"] :is(
