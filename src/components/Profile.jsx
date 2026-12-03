@@ -15,7 +15,9 @@ const Profile = () => {
     const savedTheme = localStorage.getItem("theme");
     return savedTheme === "light" ||
       savedTheme === "blue" ||
-      savedTheme === "orange"
+      savedTheme === "orange" ||
+      savedTheme === "pink" ||
+      savedTheme === "green"
       ? savedTheme
       : "dark";
   });
@@ -153,13 +155,6 @@ const Profile = () => {
 
           <p>Manage your personal information and account preferences.</p>
         </div>
-
-        <button
-          className="profile-back-button"
-          onClick={() => navigate("/home")}
-        >
-          <span>←</span> Back to Home
-        </button>
       </header>
 
       {/* MAIN CONTENT */}
@@ -459,6 +454,46 @@ const Profile = () => {
                   </div>
 
                   {theme === "orange" && (
+                    <span className="profile-theme-check">✓</span>
+                  )}
+                </button>
+
+                <button
+                  className={theme === "pink" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("pink")}
+                >
+                  <div className="profile-theme-preview pink-preview">
+                    <span>🌸</span>
+                    <div></div>
+                    <div></div>
+                  </div>
+
+                  <div className="profile-theme-description">
+                    <h3>Pink Mode</h3>
+                    <p>A soft rose interface with vibrant pink accents.</p>
+                  </div>
+
+                  {theme === "pink" && (
+                    <span className="profile-theme-check">✓</span>
+                  )}
+                </button>
+
+                <button
+                  className={theme === "green" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("green")}
+                >
+                  <div className="profile-theme-preview green-preview">
+                    <span>🌿</span>
+                    <div></div>
+                    <div></div>
+                  </div>
+
+                  <div className="profile-theme-description">
+                    <h3>Green Mode</h3>
+                    <p>A calm green interface with fresh nature-inspired accents.</p>
+                  </div>
+
+                  {theme === "green" && (
                     <span className="profile-theme-check">✓</span>
                   )}
                 </button>

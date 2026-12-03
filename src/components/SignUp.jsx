@@ -434,7 +434,7 @@ function Signup() {
           <FcGoogle size={22} />
 
           <span>
-            Continue With Google
+            Sign in with Google
           </span>
 
         </button>

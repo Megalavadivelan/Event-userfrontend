@@ -76,10 +76,92 @@ html[data-theme="orange"] {
   --theme-focus: rgba(237, 125, 25, 0.3);
 }
 
+html[data-theme="pink"] {
+  color-scheme: dark;
+  --theme-page: #1b1018;
+  --theme-surface: #291722;
+  --theme-surface-alt: #3a2030;
+  --theme-text: #fff0f7;
+  --theme-muted: #d3b1c2;
+  --theme-border: #624054;
+  --theme-accent: #e54d9a;
+  --theme-accent-light: #ff91c5;
+  --theme-accent-dark: #a92c69;
+  --theme-accent-hover: #f66eb0;
+  --theme-accent-hover-dark: #c33b7d;
+  --theme-accent-bright: #ffc0df;
+  --theme-accent-rgb: 229, 77, 154;
+  --theme-accent-dark-rgb: 169, 44, 105;
+  --theme-accent-light-rgb: 255, 145, 197;
+  --theme-accent-bright-rgb: 255, 192, 223;
+  --theme-glow-rgb: 255, 128, 190;
+  --theme-page-glow-rgb: 229, 77, 154;
+  --theme-page-gradient-start: #1b1018;
+  --theme-page-gradient-end: #2a1724;
+  --theme-navbar-start: rgba(25, 14, 22, 0.98);
+  --theme-navbar-end: rgba(43, 21, 36, 0.98);
+  --theme-dropdown-background: rgba(39, 19, 32, 0.98);
+  --theme-hover-surface: #4b2940;
+  --theme-surface-gradient-start: #3a2030;
+  --theme-surface-gradient-end: #251521;
+  --theme-image-surface-start: #382235;
+  --theme-image-surface-end: #281a26;
+  --theme-overlay: rgba(13, 5, 11, 0.72);
+  --theme-tag-background: #48263b;
+  --theme-tag-border: #794563;
+  --theme-tag-text: #ffd8eb;
+  --theme-placeholder: #bda2b2;
+  --theme-radio-border: #a98499;
+  --theme-focus: rgba(229, 77, 154, 0.3);
+}
+
+html[data-theme="green"] {
+  color-scheme: dark;
+  --theme-page: #0c1711;
+  --theme-surface: #14251a;
+  --theme-surface-alt: #1d3425;
+  --theme-text: #effcf2;
+  --theme-muted: #b0c9b6;
+  --theme-border: #355641;
+  --theme-accent: #45b96b;
+  --theme-accent-light: #83e6a0;
+  --theme-accent-dark: #237a42;
+  --theme-accent-hover: #62d184;
+  --theme-accent-hover-dark: #329853;
+  --theme-accent-bright: #b2f5c2;
+  --theme-accent-rgb: 69, 185, 107;
+  --theme-accent-dark-rgb: 35, 122, 66;
+  --theme-accent-light-rgb: 131, 230, 160;
+  --theme-accent-bright-rgb: 178, 245, 194;
+  --theme-glow-rgb: 116, 224, 146;
+  --theme-page-glow-rgb: 69, 185, 107;
+  --theme-page-gradient-start: #0c1711;
+  --theme-page-gradient-end: #14251a;
+  --theme-navbar-start: rgba(10, 22, 14, 0.98);
+  --theme-navbar-end: rgba(18, 38, 24, 0.98);
+  --theme-dropdown-background: rgba(17, 35, 22, 0.98);
+  --theme-hover-surface: #294a33;
+  --theme-surface-gradient-start: #1d3425;
+  --theme-surface-gradient-end: #122219;
+  --theme-image-surface-start: #1b3524;
+  --theme-image-surface-end: #14261b;
+  --theme-overlay: rgba(4, 12, 6, 0.72);
+  --theme-tag-background: #203d29;
+  --theme-tag-border: #3d704b;
+  --theme-tag-text: #d3f7db;
+  --theme-placeholder: #9db5a3;
+  --theme-radio-border: #789780;
+  --theme-focus: rgba(69, 185, 107, 0.3);
+}
+
 html[data-theme="blue"],
 html[data-theme="blue"] body,
 html[data-theme="orange"],
-html[data-theme="orange"] body {
+html[data-theme="orange"] body,
+html[data-theme="pink"],
+html[data-theme="pink"] body,
+html[data-theme="green"],
+html[data-theme="green"] body {
   background: var(--theme-page);
   color: var(--theme-text);
 }
@@ -603,11 +685,11 @@ html[data-theme="light"] .signout-star {
 
 /* SHARED BLUE AND ORANGE THEMES */
 
-html:is([data-theme="blue"], [data-theme="orange"]) body {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) body {
   min-height: 100%;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero,
   .home-highlights,
   .events-page,
@@ -631,7 +713,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero,
   .home-highlights,
   .events-page,
@@ -652,58 +734,58 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .navbar {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .navbar {
   background: linear-gradient(110deg, var(--theme-navbar-start), var(--theme-navbar-end));
   border-bottom: 1px solid var(--theme-border);
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.35);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .glow-left,
-html:is([data-theme="blue"], [data-theme="orange"]) .glow-right {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .glow-left,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .glow-right {
   background: var(--theme-accent);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .nav-star,
-html:is([data-theme="blue"], [data-theme="orange"]) .logo-text,
-html:is([data-theme="blue"], [data-theme="orange"]) .nav-link,
-html:is([data-theme="blue"], [data-theme="orange"]) .events-button {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .nav-star,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .logo-text,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .nav-link,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .events-button {
   color: var(--theme-text);
   text-shadow: 0 0 12px rgba(var(--theme-glow-rgb), 0.25);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .logo-star,
-html:is([data-theme="blue"], [data-theme="orange"]) .nav-link:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .events-button:hover {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .logo-star,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .nav-link:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .events-button:hover {
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .nav-link::after {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .nav-link::after {
   background: linear-gradient(90deg, var(--theme-accent), var(--theme-accent-light));
   box-shadow: 0 0 8px rgba(var(--theme-glow-rgb), 0.55);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .events-menu {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .events-menu {
   background: var(--theme-dropdown-background);
   border-color: var(--theme-border);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 25px rgba(var(--theme-accent-rgb), 0.16);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .dropdown-item {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .dropdown-item {
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .dropdown-item:hover {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .dropdown-item:hover {
   color: #ffffff;
   background: linear-gradient(90deg, rgba(var(--theme-accent-rgb), 0.48), rgba(var(--theme-accent-dark-rgb), 0.35));
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .signout-button {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .signout-button {
   color: var(--theme-text);
   background: var(--theme-page-gradient-end);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .event-card,
   .event-card-content,
   .event-content,
@@ -736,7 +818,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero,
   .home-highlights,
   .events-page,
@@ -758,7 +840,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero,
   .home-highlights,
   .events-page,
@@ -781,7 +863,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   box-shadow: 0 0 0 3px var(--theme-focus);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero,
   .home-highlights,
   .events-page,
@@ -801,7 +883,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-placeholder);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .events-title,
   .event-details-content h1
 ) {
@@ -810,15 +892,15 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   -webkit-text-fill-color: currentColor;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .search-container,
-html:is([data-theme="blue"], [data-theme="orange"]) .search-container input,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-modal .modal-close-btn {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .search-container,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .search-container input,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-modal .modal-close-btn {
   background: var(--theme-surface);
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-small-title,
   .section-small-title,
   .small-title,
@@ -831,7 +913,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-content h1 span,
   .section-heading-row h2 span,
   .organizers-heading h2 span,
@@ -845,7 +927,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   -webkit-text-fill-color: currentColor;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-stat span,
   .home-event-meta span,
   .organizer-user span,
@@ -858,7 +940,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-muted);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero .organize-btn,
   .hero .explore-btn,
   .about-primary-btn,
@@ -879,8 +961,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   .no-events button,
   .booking-error-card button,
   #btn1,
-  #btn2,
-  #google
+  #btn2
 ) {
   background: linear-gradient(110deg, var(--theme-accent), var(--theme-accent-dark));
   border-color: rgba(var(--theme-accent-light-rgb), 0.4);
@@ -888,7 +969,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   box-shadow: 0 6px 20px rgba(var(--theme-accent-rgb), 0.22);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero .organize-btn,
   .hero .explore-btn,
   .about-primary-btn,
@@ -909,147 +990,146 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   .no-events button,
   .booking-error-card button,
   #btn1,
-  #btn2,
-  #google
+  #btn2
 ):hover {
   background: linear-gradient(110deg, var(--theme-accent-hover), var(--theme-accent-hover-dark));
   border-color: var(--theme-accent-light);
   color: #ffffff;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .hero-floating-card span {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .hero-floating-card span {
   color: rgba(255, 255, 255, 0.78);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .hero-floating-card strong {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .hero-floating-card strong {
   color: #ffffff;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .home-event-bottom button,
-html:is([data-theme="blue"], [data-theme="orange"]) .about-secondary-btn,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-back-btn,
-html:is([data-theme="blue"], [data-theme="orange"]) .back-events-btn,
-html:is([data-theme="blue"], [data-theme="orange"]) .back-button,
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-button,
-html:is([data-theme="blue"], [data-theme="orange"]) .close-filter,
-html:is([data-theme="blue"], [data-theme="orange"]) .drawer-clear-btn,
-html:is([data-theme="blue"], [data-theme="orange"]) .cancel-button,
-html:is([data-theme="blue"], [data-theme="orange"]) .signout-card .cancel-button {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .home-event-bottom button,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .about-secondary-btn,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-back-btn,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-events-btn,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-button,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-button,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .close-filter,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .drawer-clear-btn,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .cancel-button,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .signout-card .cancel-button {
   background: var(--theme-surface-alt);
   border-color: var(--theme-border);
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .home-event-bottom button:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-button:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .close-filter:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .drawer-clear-btn:hover {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .home-event-bottom button:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-button:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .close-filter:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .drawer-clear-btn:hover {
   background: var(--theme-hover-surface);
   color: #ffffff;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .home-event-bottom strong,
-html:is([data-theme="blue"], [data-theme="orange"]) .event-price {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .home-event-bottom strong,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-price {
   color: var(--theme-accent-bright);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .category-item {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .category-item {
   background: var(--theme-surface);
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .category-item :is(h3, span) {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .category-item :is(h3, span) {
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .about-cta {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .about-cta {
   background: linear-gradient(135deg, var(--theme-surface-gradient-start), var(--theme-surface-gradient-end));
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .cta-content > span,
-html:is([data-theme="blue"], [data-theme="orange"]) .cta-content h2 strong {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .cta-content > span,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .cta-content h2 strong {
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .cta-content p {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .cta-content p {
   color: var(--theme-muted);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-hero,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-bottom {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-hero,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-bottom {
   background: linear-gradient(135deg, var(--theme-surface-gradient-start), var(--theme-surface-gradient-end));
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-success {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-success {
   background: #0c2b28;
   border-color: #267c67;
   color: #8de0c2;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-error {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-error {
   background: #351c29;
   border-color: #854354;
   color: #ffabb8;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-tag {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-tag {
   background: var(--theme-tag-background);
   border-color: var(--theme-tag-border);
   color: var(--theme-tag-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .clear-all-filter,
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-header-icon,
-html:is([data-theme="blue"], [data-theme="orange"]) .profile-small-button {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .clear-all-filter,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-header-icon,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .profile-small-button {
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-option {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-option {
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-option:hover {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-option:hover {
   background: var(--theme-surface-alt);
   color: #ffffff;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-section,
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-header {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-section,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-header {
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .filter-footer {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .filter-footer {
   background: var(--theme-surface-alt);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .custom-radio {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .custom-radio {
   border-color: var(--theme-radio-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .organize-page .input-group select option {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .organize-page .input-group select option {
   background: var(--theme-surface);
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .organize-page input[type="date"] {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .organize-page input[type="date"] {
   color-scheme: dark;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .event-details-page .booking-section {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-details-page .booking-section {
   background: transparent;
   box-shadow: none;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .event-details-image-section,
-html:is([data-theme="blue"], [data-theme="orange"]) .event-details-image-placeholder {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-details-image-section,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-details-image-placeholder {
   background: linear-gradient(135deg, var(--theme-image-surface-start), var(--theme-image-surface-end));
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-content p,
   .section-heading-row p,
   .organizers-heading p,
@@ -1073,7 +1153,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-muted);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .booking-info strong,
   .event-details-content strong,
   .event-card-content h2,
@@ -1086,7 +1166,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .booking-event-card,
   .booking-section,
   .booking-summary,
@@ -1104,18 +1184,18 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   border: 1px solid var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-modal-overlay {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-modal-overlay {
   background: var(--theme-overlay);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .organize-page .event-form,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-page .contact-form-container,
-html:is([data-theme="blue"], [data-theme="orange"]) .about-page .about-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .about-page .category-item {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .organize-page .event-form,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-page .contact-form-container,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .about-page .about-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .about-page .category-item {
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .sparkle,
   .home-sparkle,
   .about-sparkle,
@@ -1125,7 +1205,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   opacity: 0.35;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-stat strong,
   .booking-header h1,
   .about-hero h1,
@@ -1135,19 +1215,19 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-text);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .loading-spinner {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .loading-spinner {
   border-color: rgba(var(--theme-accent-light-rgb), 0.22);
   border-top-color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .events-error,
-html:is([data-theme="blue"], [data-theme="orange"]) .no-events {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .events-error,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .no-events {
   color: var(--theme-text);
   background: var(--theme-surface);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-small-title,
   .section-small-title,
   .small-title,
@@ -1168,8 +1248,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
-  .hero-circle,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .about-glow-one,
   .about-glow-two,
   .booking-glow.glow-one,
@@ -1183,18 +1262,22 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   );
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .hero-image-glow {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .hero-circle {
   display: none;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-page::before,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-page::after,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-hero::before,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-bottom::before {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .hero-image-glow {
+  display: none;
+}
+
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-page::before,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-page::after,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-hero::before,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-bottom::before {
   background: radial-gradient(circle, rgba(var(--theme-accent-rgb), 0.28), transparent 70%);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .hero-sparkle,
   .home-sparkle,
   .about-sparkle,
@@ -1206,7 +1289,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   text-shadow: 0 0 12px rgba(var(--theme-glow-rgb), 0.7);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .about-card-icon,
   .contact-icon,
   .search-icon,
@@ -1222,7 +1305,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-accent-light);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .about-card-icon,
   .contact-icon,
   .search-icon,
@@ -1236,7 +1319,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   border-color: rgba(var(--theme-accent-light-rgb), 0.25);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .organize-header h1 span,
   .booking-header h1 span
 ) {
@@ -1245,7 +1328,7 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   -webkit-text-fill-color: currentColor;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .booking-price strong,
   .price-section strong,
   .home-event-bottom strong,
@@ -1254,29 +1337,29 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   color: var(--theme-accent-bright);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .signout-glow.glow-left,
-html:is([data-theme="blue"], [data-theme="orange"]) .signout-glow.glow-right,
-html:is([data-theme="blue"], [data-theme="orange"]) .signup-glow,
-html:is([data-theme="blue"], [data-theme="orange"]) .login-container .glow,
-html:is([data-theme="blue"], [data-theme="orange"]) .admin-login-container .floating-admin {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .signout-glow.glow-left,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .signout-glow.glow-right,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .signup-glow,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .login-container .glow,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .admin-login-container .floating-admin {
   background: var(--theme-accent);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .home-event-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .event-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .organizer-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .about-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-info-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .contact-form-container,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-event-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-section,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-summary,
-html:is([data-theme="blue"], [data-theme="orange"]) .event-details-card,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-row-card {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .home-event-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .organizer-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .about-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-info-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-form-container,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-event-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-section,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-summary,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .event-details-card,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-row-card {
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .event-card:hover,
   .home-event-card:hover,
   .organizer-card:hover,
@@ -1286,21 +1369,21 @@ html:is([data-theme="blue"], [data-theme="orange"]) :is(
   box-shadow: 0 12px 32px rgba(var(--theme-accent-rgb), 0.2);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .back-events-btn,
-html:is([data-theme="blue"], [data-theme="orange"]) .back-button,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-back-btn {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-events-btn,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-button,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-back-btn {
   color: var(--theme-accent-light);
   border-color: var(--theme-border);
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) .back-events-btn:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .back-button:hover,
-html:is([data-theme="blue"], [data-theme="orange"]) .booking-back-btn:hover {
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-events-btn:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .back-button:hover,
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .booking-back-btn:hover {
   background: var(--theme-surface-alt);
   color: #ffffff;
 }
 
-html:is([data-theme="blue"], [data-theme="orange"]) :is(
+html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) :is(
   .password-eye,
   .signup-password-eye,
   .admin-password-eye

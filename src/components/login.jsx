@@ -395,7 +395,7 @@ function Login() {
           ------ or continue with ------
         </p>
 
-        <div id="google">
+        <div className="google-login-container">
           <GoogleLogin
             onSuccess={handleGoogleLogin}
             onError={() => {
@@ -403,8 +403,8 @@ function Login() {
             }}
             theme="outline"
             size="large"
-            text="continue_with"
-            shape="rectangular"
+            text="signin_with"
+            shape="pill"
             width="300"
           />
         </div>

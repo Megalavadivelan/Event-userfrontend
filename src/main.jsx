@@ -10,7 +10,9 @@ const savedTheme = localStorage.getItem("theme");
 document.documentElement.dataset.theme =
   savedTheme === "light" ||
   savedTheme === "blue" ||
-  savedTheme === "orange"
+  savedTheme === "orange" ||
+  savedTheme === "pink" ||
+  savedTheme === "green"
     ? savedTheme
     : "dark";
 
