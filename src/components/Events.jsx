@@ -707,6 +707,9 @@ const Events = () => {
 
                     <div
                       className="event-card"
+                      style={{
+                        animationDelay: `${Math.min(index, 6) * 0.08}s`,
+                      }}
                       key={
                         event._id ||
                         event.id ||
