@@ -1,0 +1,232 @@
+.success-celebration-overlay {
+  --celebration-accent: var(--theme-accent-bright, var(--theme-accent, #c4b5fd));
+  --celebration-glow: var(--theme-glow-rgb, 168, 85, 247);
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(var(--celebration-glow), 0.18),
+      transparent 58%
+    );
+  pointer-events: none;
+  animation: celebrationGlowIn 0.4s ease both;
+}
+
+.success-celebration-card {
+  position: relative;
+  z-index: 1;
+  width: min(440px, calc(100vw - 32px));
+  padding: 38px 30px 34px;
+  border: 1px solid rgba(var(--theme-accent-rgb, 168, 85, 247), 0.5);
+  border-radius: 24px;
+  background: var(--theme-surface, rgba(17, 14, 30, 0.97));
+  color: var(--theme-text, #ffffff);
+  text-align: center;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.42),
+    0 0 42px rgba(var(--celebration-glow), 0.22);
+  pointer-events: auto;
+  animation: celebrationCardIn 0.55s cubic-bezier(0.2, 0.85, 0.3, 1.15) both;
+}
+
+.success-celebration-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  padding: 2px 7px;
+  border: 0;
+  background: transparent;
+  color: var(--theme-muted, #aaa1b7);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.success-celebration-close:hover {
+  color: var(--theme-text, #ffffff);
+}
+
+.success-celebration-check {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 17px;
+  place-items: center;
+  border: 1px solid rgba(var(--celebration-glow), 0.8);
+  border-radius: 50%;
+  background: rgba(var(--celebration-glow), 0.16);
+  color: var(--celebration-accent);
+  font-size: 37px;
+  font-weight: 700;
+  box-shadow:
+    0 0 22px rgba(var(--celebration-glow), 0.28),
+    inset 0 0 16px rgba(var(--celebration-glow), 0.12);
+}
+
+.success-celebration-label {
+  margin-bottom: 9px;
+  color: var(--celebration-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.success-celebration-card h2 {
+  margin: 0 0 11px;
+  color: var(--theme-text, #ffffff);
+  font-size: clamp(22px, 5vw, 29px);
+}
+
+.success-celebration-description {
+  margin: 0;
+  color: var(--theme-muted, #c4bdce);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.success-celebration-action {
+  margin-top: 21px;
+  padding: 11px 18px;
+  border: 1px solid rgba(var(--theme-accent-rgb, 168, 85, 247), 0.55);
+  border-radius: 10px;
+  background: rgba(var(--celebration-glow), 0.2);
+  color: var(--theme-text, #ffffff);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.success-celebration-action:hover {
+  transform: translateY(-2px);
+  background: rgba(var(--celebration-glow), 0.32);
+}
+
+.success-celebration-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.success-celebration-firework {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.success-celebration-firework-1 {
+  top: 24%;
+  left: 18%;
+  --firework-color: var(--celebration-accent);
+}
+
+.success-celebration-firework-2 {
+  top: 27%;
+  right: 18%;
+  --firework-color: #ffd166;
+}
+
+.success-celebration-firework-3 {
+  right: 50%;
+  bottom: 13%;
+  --firework-color: #79e5ff;
+}
+
+.success-celebration-firework i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--firework-color);
+  box-shadow: 0 0 12px var(--firework-color);
+  opacity: 0;
+  animation: celebrationFireworkBurst 1.35s ease-out var(--firework-delay) both;
+}
+
+.success-celebration-sparkle {
+  position: absolute;
+  color: var(--celebration-accent);
+  font-size: var(--sparkle-size);
+  text-shadow:
+    0 0 9px rgba(var(--celebration-glow), 0.9),
+    0 0 20px rgba(var(--celebration-glow), 0.55);
+  opacity: 0;
+  animation: celebrationTwinkle 1.8s ease-in-out var(--sparkle-delay) infinite;
+}
+
+@keyframes celebrationGlowIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes celebrationCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes celebrationFireworkBurst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--firework-angle)) translateY(0) scale(0.3);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--firework-angle)) translateY(-76px) scale(0);
+  }
+}
+
+@keyframes celebrationTwinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(35deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-celebration-overlay,
+  .success-celebration-card,
+  .success-celebration-action,
+  .success-celebration-firework i,
+  .success-celebration-sparkle {
+    animation: none;
+    transition: none;
+  }
+
+  .success-celebration-fireworks {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 
 import "../styles/login.css";
+import PageTransition from "./PageTransition.jsx";
 
 import { GoogleLogin } from "@react-oauth/google";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -69,10 +70,13 @@ function Login() {
     setIsLaunching(true);
     const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
-      : 1150;
+      : 1900;
 
     window.setTimeout(() => {
-      navigate("/home", { replace: true });
+      navigate("/home", {
+        replace: true,
+        state: { loginRocketPlayed: true },
+      });
     }, delay);
   };
 
@@ -435,12 +439,7 @@ function Login() {
       </div>
 
       {isLaunching && (
-        <div className="login-launch-overlay" role="status" aria-live="polite">
-          <div className="login-rocket-flight" aria-hidden="true">
-            <span className="login-rocket-trail"></span>
-            <span className="login-rocket">🚀</span>
-          </div>
-        </div>
+        <PageTransition />
       )}
 
     </div>

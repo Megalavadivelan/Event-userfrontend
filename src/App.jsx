@@ -1,6 +1,8 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import MainLayout from "./components/MainLayout.jsx";
+import PageTransition from "./components/PageTransition.jsx";
 
 import Login from "./components/login.jsx";
 import Signup from "./components/SignUp.jsx";
@@ -10,6 +12,7 @@ import UserDashboard from "./components/UserDashboard.jsx";
 import Home from "./components/Home.jsx";
 import SignOut from "./components/SignOut.jsx";
 import OrganizeEvent from "./components/OrganizeEvents.jsx";
+import MyOrganizedEvents from "./components/MyOrganizedEvents.jsx";
 import Profile from "./components/Profile.jsx";
 import Events from "./components/Events.jsx";
 import EventDetails from "./components/EventDetails.jsx";
@@ -21,8 +24,39 @@ import About from "./components/About.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
+  const location = useLocation();
+  const previousPath = useRef(location.pathname);
+  const [showTransition, setShowTransition] = useState(false);
+
+  useEffect(() => {
+    if (previousPath.current === location.pathname) {
+      return undefined;
+    }
+
+    const previousPathname = previousPath.current;
+    previousPath.current = location.pathname;
+
+    if (
+      (location.state?.loginRocketPlayed &&
+        (previousPathname === "/" ||
+          previousPathname === "/login")) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+
+    setShowTransition(true);
+
+    const timeoutId = window.setTimeout(() => {
+      setShowTransition(false);
+    }, 1900);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [location.pathname, location.state]);
+
   return (
-    <Routes>
+    <>
+      <Routes>
 
       {/* =========================================
           WITHOUT NAVBAR
@@ -78,6 +112,11 @@ function App() {
           />
 
           <Route
+            path="/organized-events"
+            element={<MyOrganizedEvents />}
+          />
+
+          <Route
             path="/events"
             element={<Events />}
           />
@@ -113,10 +152,13 @@ function App() {
           />
 
         </Route>
-
       </Route>
+      </Routes>
 
-    </Routes>
+      {showTransition && (
+        <PageTransition key={location.pathname} />
+      )}
+    </>
   );
 }
 

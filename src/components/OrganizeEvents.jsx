@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles/OrganizeEvent.css";
+import SuccessCelebration from "./SuccessCelebration.jsx";
 
 function OrganizeEvents() {
+const navigate = useNavigate();
 const [formData, setFormData] = useState({
 organizerName: "",
 email: "",
@@ -18,6 +21,7 @@ estimatedBudget: "",
 });
 
 const [loading, setLoading] = useState(false);
+const [showSuccess, setShowSuccess] = useState(false);
 
 const handleChange = (e) => {
 const { name, value } = e.target;
@@ -37,6 +41,14 @@ e.preventDefault();
 
 try {
   setLoading(true);
+  setShowSuccess(false);
+
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    navigate("/login", { replace: true });
+    return;
+  }
 
   const response = await axios.post(
     "https://event-userbackend.vercel.app/organizer-requests/create",
@@ -44,13 +56,18 @@ try {
     {
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
     }
   );
 
-  console.log("EVENT REQUEST RESPONSE:", response.data);
+  if (!response.data?.success) {
+    throw new Error(
+      response.data?.message || "Failed to send event request."
+    );
+  }
 
-  alert("Your Event Request has been sent to the Admin successfully!");
+  setShowSuccess(true);
 
   setFormData({
     organizerName: "",
@@ -67,13 +84,13 @@ try {
   });
 
 } catch (error) {
-  console.error(
-    "EVENT REQUEST ERROR:",
-    error.response?.data || error.message
-  );
+  const errorMessage =
+    error.response?.data?.message || error.message;
+
+  console.error("EVENT REQUEST ERROR:", errorMessage);
 
   alert(
-    error.response?.data?.message ||
+    errorMessage ||
     "Failed to send event request. Please try again."
   );
 
@@ -84,8 +101,16 @@ try {
 
 };
 
-return ( <div className="organize-page"> <div className="organize-container">
+return ( <> <div className="organize-page"> <div className="organize-container">
 
+    <div className="organize-page-actions">
+      <Link
+        to="/organized-events"
+        className="organized-events-button"
+      >
+        Organized Events <span aria-hidden="true">→</span>
+      </Link>
+    </div>
 
     <div className="organize-header">
       <p className="small-title">
@@ -333,7 +358,15 @@ return ( <div className="organize-page"> <div className="organize-container">
   </div>
 </div>
 
+{showSuccess && (
+  <SuccessCelebration
+    label="EVENT PROPOSAL"
+    title="Request sent successfully!"
+    description="Your event proposal has been sent to our admin team for review."
+  />
+)}
 
+  </>
 );
 }
 

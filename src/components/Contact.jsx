@@ -6,6 +6,7 @@ import {
   FaTwitter,
   FaTelegramPlane,
 } from "react-icons/fa";
+import SuccessCelebration from "./SuccessCelebration.jsx";
 import "../styles/Contact.css";
 
 const API_URL = "https://event-userbackend.vercel.app";
@@ -116,6 +117,7 @@ const Contact = () => {
   };
 
   return (
+    <>
     <div className="contact-page">
 
       {/* HERO */}
@@ -262,13 +264,6 @@ const Contact = () => {
               </p>
             </div>
 
-            {/* SUCCESS */}
-            {success && (
-              <div className="contact-success">
-                ✓ {success}
-              </div>
-            )}
-
             {/* ERROR */}
             {error && (
               <div className="contact-error">
@@ -375,6 +370,14 @@ const Contact = () => {
       </section>
 
     </div>
+    {success && (
+      <SuccessCelebration
+        label="MESSAGE SENT"
+        title="Message sent successfully!"
+        description={success}
+      />
+    )}
+    </>
   );
 };
 

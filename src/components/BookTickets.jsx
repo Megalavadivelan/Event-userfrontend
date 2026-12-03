@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 
 import axios from "axios";
+import SuccessCelebration from "./SuccessCelebration.jsx";
 
 import "../styles/BookTickets.css";
 
@@ -37,6 +38,9 @@ const BookTickets = () => {
     ]);
 
   const [submitting, setSubmitting] =
+    useState(false);
+
+  const [showBookingSuccess, setShowBookingSuccess] =
     useState(false);
 
   // =====================================================
@@ -264,6 +268,7 @@ const BookTickets = () => {
 
       try {
         setSubmitting(true);
+        setShowBookingSuccess(false);
 
         // ===============================================
         // GET LOGGED-IN USER
@@ -279,7 +284,23 @@ const BookTickets = () => {
             "Please login before booking a ticket."
           );
 
-          navigate("/");
+          navigate("/login", {
+            replace: true,
+          });
+          return;
+        }
+
+        const token =
+          localStorage.getItem("token");
+
+        if (!token) {
+          alert(
+            "Your session has expired. Please log in again."
+          );
+
+          navigate("/login", {
+            replace: true,
+          });
           return;
         }
 
@@ -394,11 +415,6 @@ const BookTickets = () => {
           totalAmount,
         };
 
-        console.log(
-          "SENDING BOOKING:",
-          bookingData
-        );
-
         // ===============================================
         // CREATE BOOKING
         // ===============================================
@@ -406,25 +422,18 @@ const BookTickets = () => {
         const response =
           await axios.post(
             BOOKING_API,
-            bookingData
+            bookingData,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
           );
-
-        console.log(
-          "BOOKING RESPONSE:",
-          response.data
-        );
 
         if (
           response.data?.success
         ) {
-          alert(
-            "Ticket booked successfully!"
-          );
-
-          // Go to My Bookings
-          navigate(
-            "/mybookings"
-          );
+          setShowBookingSuccess(true);
         } else {
           alert(
             response.data
@@ -433,15 +442,28 @@ const BookTickets = () => {
           );
         }
       } catch (error) {
-        console.error(
-          "BOOKING ERROR:",
-          error.response
-            ?.data || error
-        );
+        const errorMessage =
+          error.response?.data?.message ||
+          error.message;
+
+        console.error("BOOKING ERROR:", errorMessage);
+
+        if (error.response?.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+
+          alert(
+            "Your session has expired. Please log in again."
+          );
+
+          navigate("/login", {
+            replace: true,
+          });
+          return;
+        }
 
         alert(
-          error.response?.data
-            ?.message ||
+          error.response?.data?.message ||
             "Unable to book ticket. Please try again."
         );
       } finally {
@@ -454,6 +476,7 @@ const BookTickets = () => {
   // =====================================================
 
   return (
+    <>
     <section className="booking-page">
 
       <div className="booking-sparkle booking-sparkle-1">
@@ -837,6 +860,16 @@ const BookTickets = () => {
 
       </div>
     </section>
+    {showBookingSuccess && (
+      <SuccessCelebration
+        label="BOOKING CONFIRMED"
+        title="Booking confirmed successfully!"
+        description={`Your booking for ${eventName} has been confirmed.`}
+        actionLabel="View My Bookings"
+        onAction={() => navigate("/mybookings")}
+      />
+    )}
+    </>
   );
 };
 

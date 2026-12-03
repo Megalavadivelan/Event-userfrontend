@@ -1,57 +1,100 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import "../styles/MyBookings.css";
 
 const API_URL = "https://event-userbackend.vercel.app";
 
 const MyBookings = () => {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [selectedBooking, setSelectedBooking] = useState(null);
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
+  const fetchBookings = useCallback(async () => {
+    const storedUser = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
 
-  const fetchBookings = async () => {
+    if (!storedUser || !token) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    let user;
+
     try {
-      const storedUser = localStorage.getItem("user");
+      user = JSON.parse(storedUser);
+    } catch {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/login", { replace: true });
+      return;
+    }
 
-      if (!storedUser) {
-        setLoading(false);
-        return;
-      }
+    const userId = user._id || user.id || user.userId;
 
-      const user = JSON.parse(storedUser);
+    if (!userId) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      navigate("/login", { replace: true });
+      return;
+    }
 
-      console.log("MY BOOKINGS USER:", user);
-
-      const userId = user._id || user.id || user.userId;
-
-      if (!userId) {
-        console.error("User ID not found");
-        setLoading(false);
-        return;
-      }
-
+    try {
       const response = await axios.get(
-        `${API_URL}/booking/user/${userId}`
+        `${API_URL}/booking/user/${userId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
-      console.log("BOOKINGS RESPONSE:", response.data);
-
       if (response.data?.success) {
-        setBookings(response.data.bookings || []);
+        const userBookings = response.data.bookings;
+
+        if (!Array.isArray(userBookings)) {
+          setBookings([]);
+          setLoadError("The bookings response was not in the expected format.");
+          return;
+        }
+
+        setBookings(userBookings);
       } else {
         setBookings([]);
+        setLoadError(
+          response.data?.message || "Unable to load your bookings."
+        );
       }
     } catch (error) {
-      console.error("Failed to fetch bookings:", error);
       setBookings([]);
+      const errorMessage =
+        error.response?.data?.message ||
+        "Failed to load your bookings. Please try again.";
+
+      console.error("Failed to fetch bookings:", errorMessage);
+
+      if (error.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      setLoadError(errorMessage);
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    // Booking state is updated only after the async request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchBookings();
+  }, [fetchBookings]);
 
   const formatDate = (date) => {
     if (!date) return "N/A";
@@ -116,7 +159,23 @@ const MyBookings = () => {
         </div>
 
         {/* EMPTY STATE */}
-        {bookings.length === 0 ? (
+        {loadError ? (
+          <div className="empty-bookings bookings-load-error" role="alert">
+            <h2>Unable to Load Bookings</h2>
+            <p>{loadError}</p>
+            <button
+              type="button"
+              className="view-booking-btn"
+              onClick={() => {
+                setLoading(true);
+                setLoadError("");
+                fetchBookings();
+              }}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : bookings.length === 0 ? (
           <div className="empty-bookings">
             <div className="empty-icon">🎟️</div>
 

@@ -397,6 +397,10 @@
   font-size: 14px;
 }
 
+.bookings-load-error .view-booking-btn {
+  margin: 20px auto 0;
+}
+
 @keyframes ticketFloat {
   0%,
   100% {

@@ -520,12 +520,6 @@ html[data-theme="light"] .contact-bottom {
   border-color: var(--theme-border);
 }
 
-html[data-theme="light"] .contact-success {
-  background: #e8f5ec;
-  border-color: #9bc9a8;
-  color: #205b32;
-}
-
 html[data-theme="light"] .contact-error {
   background: #fcebed;
   border-color: #e7aab2;
@@ -1061,12 +1055,6 @@ html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-t
 html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-bottom {
   background: linear-gradient(135deg, var(--theme-surface-gradient-start), var(--theme-surface-gradient-end));
   border-color: var(--theme-border);
-}
-
-html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-success {
-  background: #0c2b28;
-  border-color: #267c67;
-  color: #8de0c2;
 }
 
 html:is([data-theme="blue"], [data-theme="orange"], [data-theme="pink"], [data-theme="green"]) .contact-error {
