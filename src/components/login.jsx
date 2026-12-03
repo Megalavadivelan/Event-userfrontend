@@ -402,7 +402,7 @@ function Login() {
               alert("Google Login Failed. Please try again.");
             }}
             theme="outline"
-            size="large"
+            size="medium"
             text="signin_with"
             shape="pill"
             width="300"
