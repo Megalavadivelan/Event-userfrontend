@@ -461,6 +461,62 @@ body,
   align-items: center;
 }
 
+.login-launch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-rocket-flight {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 90px;
+  height: 90px;
+  animation: rocketFlight 1.1s cubic-bezier(0.35, 0, 0.75, 0.45) both;
+}
+
+.login-rocket {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 72px;
+  filter: drop-shadow(0 0 18px rgba(255, 178, 76, 0.7));
+}
+
+.login-rocket-trail {
+  position: absolute;
+  top: 49px;
+  left: -112px;
+  width: 145px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #fb7185 40%, #ffd166);
+  filter: blur(4px);
+  transform: rotate(-45deg);
+  transform-origin: right center;
+}
+
+@keyframes rocketFlight {
+  from {
+    transform: translate(-12vw, 14vh) scale(0.65);
+  }
+
+  to {
+    transform: translate(115vw, -115vh) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-rocket-flight {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
 
 /* =========================================
    HEADING

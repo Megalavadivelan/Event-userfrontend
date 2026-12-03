@@ -1,15 +1,47 @@
 
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
+
+const PROFILE_API_URL = "http://localhost:2005";
+
+const BoyAvatar = () => (
+  <svg viewBox="0 0 120 120" role="img" aria-label="Boy avatar">
+    <circle cx="60" cy="60" r="58" fill="#a855f7" />
+    <circle cx="60" cy="48" r="25" fill="#f2c4a4" />
+    <path d="M36 42c2-20 13-29 25-29 17 0 25 12 26 29-10-8-20-11-51 0z" fill="#2d1b21" />
+    <circle cx="51" cy="49" r="2.5" fill="#332126" />
+    <circle cx="69" cy="49" r="2.5" fill="#332126" />
+    <path d="M51 60c5 4 13 4 18 0" fill="none" stroke="#9a5c4f" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M24 108c3-26 17-37 36-37s33 11 36 37" fill="#5c2bb4" />
+  </svg>
+);
+
+const GirlAvatar = () => (
+  <svg viewBox="0 0 120 120" role="img" aria-label="Girl avatar">
+    <circle cx="60" cy="60" r="58" fill="#ec4899" />
+    <circle cx="60" cy="48" r="25" fill="#f5d0b5" />
+    <path d="M32 48c0-26 11-37 28-37 19 0 30 13 30 38-7-10-16-15-29-15-12 0-21 5-29 14z" fill="#5a3029" />
+    <path d="M34 45c-5 17 1 32 11 38l4-17-15-21zm52 0c5 17-1 32-11 38l-4-17 15-21z" fill="#5a3029" />
+    <circle cx="51" cy="49" r="2.5" fill="#332126" />
+    <circle cx="69" cy="49" r="2.5" fill="#332126" />
+    <path d="M51 60c5 5 13 5 18 0" fill="none" stroke="#a95f62" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M24 108c3-26 17-37 36-37s33 11 36 37" fill="#c83283" />
+  </svg>
+);
 
 const Profile = () => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
   const [profileImage, setProfileImage] = useState("");
+  const [avatarType, setAvatarType] = useState("person");
   const [activeSection, setActiveSection] = useState("personal");
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [isSaving, setIsSaving] = useState(false);
+  const [isEditingPersonalInfo, setIsEditingPersonalInfo] = useState(false);
 
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -51,6 +83,11 @@ const Profile = () => {
         setProfileImage(
           parsedUser.profileImage || parsedUser.image || ""
         );
+        setAvatarType(
+          parsedUser.avatarType === "boy" || parsedUser.avatarType === "girl"
+            ? parsedUser.avatarType
+            : "person"
+        );
       } catch (error) {
         console.error("Failed to read user data:", error);
       }
@@ -88,9 +125,47 @@ const Profile = () => {
 
     reader.onloadend = () => {
       setProfileImage(reader.result);
+      setAvatarType("person");
     };
 
     reader.readAsDataURL(file);
+  };
+
+  // REMOVE PROFILE IMAGE
+  const handleRemoveImage = () => {
+    setProfileImage("");
+    setAvatarType("person");
+
+    const updatedUser = {
+      ...user,
+      profileImage: "",
+      image: "",
+      avatarType: "person",
+    };
+
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setUser(updatedUser);
+
+    setMessage("Profile image removed successfully!");
+
+    setTimeout(() => {
+      setMessage("");
+    }, 3000);
+  };
+
+  const handleAvatarSelect = (type) => {
+    setAvatarType(type);
+    setProfileImage("");
+
+    const updatedUser = {
+      ...user,
+      profileImage: "",
+      image: "",
+      avatarType: type,
+    };
+
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setUser(updatedUser);
   };
 
   // GET USER INITIALS
@@ -107,7 +182,16 @@ const Profile = () => {
   };
 
   // SAVE PROFILE
-  const handleSave = () => {
+  const handleSave = async () => {
+    const userId = user?._id || user?.id;
+    const token = localStorage.getItem("token");
+
+    if (!userId || !token) {
+      setMessageType("error");
+      setMessage("Unable to save profile. Please sign in again.");
+      return;
+    }
+
     const updatedUser = {
       ...user,
       name: formData.name.trim(),
@@ -116,16 +200,59 @@ const Profile = () => {
       location: formData.location.trim(),
       bio: formData.bio.trim(),
       profileImage,
+      avatarType,
     };
 
-    localStorage.setItem("user", JSON.stringify(updatedUser));
-    setUser(updatedUser);
+    setIsSaving(true);
+    setMessage("");
 
-    setMessage("Profile updated successfully!");
+    try {
+      const response = await axios.put(
+        `${PROFILE_API_URL}/profile/update/${encodeURIComponent(userId)}`,
+        {
+          name: updatedUser.name,
+          email: updatedUser.email,
+          phone: updatedUser.phone,
+          location: updatedUser.location,
+          bio: updatedUser.bio,
+          profileImage: updatedUser.profileImage,
+          avatarType: updatedUser.avatarType,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    setTimeout(() => {
-      setMessage("");
-    }, 3000);
+      if (response.data?.success === false) {
+        throw new Error(response.data.message || "Profile update failed.");
+      }
+
+      const savedUser = response.data?.user
+        ? { ...updatedUser, ...response.data.user }
+        : updatedUser;
+
+      localStorage.setItem("user", JSON.stringify(savedUser));
+      setUser(savedUser);
+      setIsEditingPersonalInfo(false);
+      setMessageType("success");
+      setMessage("Profile updated successfully!");
+
+      setTimeout(() => {
+        setMessage("");
+      }, 3000);
+    } catch (error) {
+      console.error("Profile update failed:", error);
+      setMessageType("error");
+      setMessage(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to update profile. Please try again."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // SIGN OUT
@@ -173,7 +300,11 @@ const Profile = () => {
 
             <div className="profile-avatar-area">
               <div className="profile-avatar">
-                {profileImage ? (
+                {avatarType === "boy" ? (
+                  <BoyAvatar />
+                ) : avatarType === "girl" ? (
+                  <GirlAvatar />
+                ) : profileImage ? (
                   <img src={profileImage} alt="Profile" />
                 ) : (
                   <span>{getInitials()}</span>
@@ -188,8 +319,60 @@ const Profile = () => {
                 📷
               </label>
 
+              {(profileImage || avatarType !== "person") && (
+                <button
+                  type="button"
+                  className="profile-remove-image-button"
+                  onClick={handleRemoveImage}
+                  title="Remove profile picture"
+                  aria-label="Remove profile picture"
+                >
+                  ✕
+                </button>
+              )}
+
               <input
                 id="profile-image-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                hidden
+              />
+            </div>
+
+            <div className="profile-avatar-options" aria-label="Profile image options">
+              <button
+                type="button"
+                className={avatarType === "boy" ? "profile-avatar-option active" : "profile-avatar-option"}
+                onClick={() => handleAvatarSelect("boy")}
+                title="Use boy avatar"
+              >
+                <BoyAvatar />
+                <span>Boy</span>
+              </button>
+              <button
+                type="button"
+                className={avatarType === "girl" ? "profile-avatar-option active" : "profile-avatar-option"}
+                onClick={() => handleAvatarSelect("girl")}
+                title="Use girl avatar"
+              >
+                <GirlAvatar />
+                <span>Girl</span>
+              </button>
+              <label
+                htmlFor="profile-image-upload-option"
+                className={avatarType === "person" && profileImage ? "profile-avatar-option active" : "profile-avatar-option"}
+                title="Use your person image"
+              >
+                {profileImage ? (
+                  <img src={profileImage} alt="Person" />
+                ) : (
+                  <span className="profile-person-option">👤</span>
+                )}
+                <span>Person</span>
+              </label>
+              <input
+                id="profile-image-upload-option"
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
@@ -285,9 +468,22 @@ const Profile = () => {
                   <span className="profile-section-label">YOUR DETAILS</span>
                   <h2>Personal Information</h2>
                   <p>Keep your profile information up to date.</p>
+                  {!isEditingPersonalInfo && message && (
+                    <span className={`profile-${messageType}-message`}>
+                      {messageType === "success" ? "✓" : "!"} {message}
+                    </span>
+                  )}
                 </div>
 
-                <div className="profile-heading-icon">♙</div>
+                {!isEditingPersonalInfo && (
+                  <button
+                    type="button"
+                    className="profile-edit-button"
+                    onClick={() => setIsEditingPersonalInfo(true)}
+                  >
+                    <span>✎</span> Edit
+                  </button>
+                )}
               </div>
 
               <div className="profile-form">
@@ -299,6 +495,7 @@ const Profile = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter your full name"
+                    disabled={!isEditingPersonalInfo}
                   />
                 </div>
 
@@ -310,6 +507,7 @@ const Profile = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter your email"
+                    disabled={!isEditingPersonalInfo}
                   />
                 </div>
 
@@ -321,6 +519,7 @@ const Profile = () => {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="Enter your phone number"
+                    disabled={!isEditingPersonalInfo}
                   />
                 </div>
 
@@ -332,6 +531,7 @@ const Profile = () => {
                     value={formData.location}
                     onChange={handleChange}
                     placeholder="Enter your location"
+                    disabled={!isEditingPersonalInfo}
                   />
                 </div>
 
@@ -343,24 +543,28 @@ const Profile = () => {
                     onChange={handleChange}
                     placeholder="Tell us something about yourself..."
                     rows="4"
+                    disabled={!isEditingPersonalInfo}
                   />
                 </div>
               </div>
 
-              <div className="profile-save-area">
-                {message && (
-                  <span className="profile-success-message">
-                    ✓ {message}
-                  </span>
-                )}
+              {isEditingPersonalInfo && (
+                <div className="profile-save-area">
+                  {message && (
+                    <span className={`profile-${messageType}-message`}>
+                      {messageType === "success" ? "✓" : "!"} {message}
+                    </span>
+                  )}
 
-                <button
-                  className="profile-save-button"
-                  onClick={handleSave}
-                >
-                  Save Changes <span>→</span>
-                </button>
-              </div>
+                  <button
+                    className="profile-save-button"
+                    onClick={handleSave}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? "Saving..." : "Save Changes"} <span>→</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

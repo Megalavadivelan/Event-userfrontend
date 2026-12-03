@@ -577,10 +577,43 @@
 
   display: block;
 
+  position: absolute;
+
+  inset: 0;
+
   object-fit: cover;
 
+  opacity: 0;
+
   transition:
+    opacity 1.2s ease-in-out,
     transform 0.7s ease;
+}
+
+.hero-image.is-active {
+
+  opacity: 1;
+
+}
+
+.hero-image-logo {
+
+  object-fit: contain;
+
+  background: #050505;
+
+}
+
+.hero-image-card-logo .hero-image-overlay {
+
+  background: transparent;
+
+}
+
+.hero-image-card-logo .hero-floating-card {
+
+  display: none;
+
 }
 
 

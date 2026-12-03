@@ -18,6 +18,7 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLaunching, setIsLaunching] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -64,12 +65,25 @@ function Login() {
     };
   }, [navigate]);
 
+  const navigateHomeWithRocket = () => {
+    setIsLaunching(true);
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1150;
+
+    window.setTimeout(() => {
+      navigate("/home", { replace: true });
+    }, delay);
+  };
+
   // =====================================================
   // NORMAL EMAIL / PASSWORD LOGIN
   // =====================================================
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    if (isLaunching) return;
 
     let newErrors = {
       email: "",
@@ -151,11 +165,7 @@ function Login() {
 
         console.log("Logged-in User:", response.data.user);
 
-        alert("Login Successful!");
-
-        navigate("/home", {
-          replace: true,
-        });
+        navigateHomeWithRocket();
       } else {
         const message =
           response.data.message || "Login failed";
@@ -228,11 +238,7 @@ function Login() {
           JSON.stringify(response.data.user)
         );
 
-        alert("Google Login Successful!");
-
-        navigate("/home", {
-          replace: true,
-        });
+        navigateHomeWithRocket();
       } else {
         alert(
           response.data.message || "Google Login Failed"
@@ -383,8 +389,9 @@ function Login() {
           <button
             type="submit"
             id="btn1"
+            disabled={isLaunching}
           >
-            Login
+            {isLaunching ? "Launching..." : "Login"}
           </button>
 
         </form>
@@ -426,6 +433,15 @@ function Login() {
         </p>
 
       </div>
+
+      {isLaunching && (
+        <div className="login-launch-overlay" role="status" aria-live="polite">
+          <div className="login-rocket-flight" aria-hidden="true">
+            <span className="login-rocket-trail"></span>
+            <span className="login-rocket">🚀</span>
+          </div>
+        </div>
+      )}
 
     </div>
   );

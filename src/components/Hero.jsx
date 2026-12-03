@@ -1,10 +1,33 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Hero.css";
 import hero from "../assets/hero.jpg";
+import eventHero from "../assets/hero-event.png";
+import purpleEventHero from "../assets/hero-event-purple.png";
+import eventoraLogo from "../assets/eventora-logo.png";
+
+const heroSlides = [
+  { src: hero, alt: "Event Management" },
+  { src: eventHero, alt: "Audience watching a live event" },
+  { src: purpleEventHero, alt: "Audience at a purple-lit event" },
+  {
+    src: eventoraLogo,
+    alt: "Eventora logo",
+    className: "hero-image-logo",
+  },
+];
 
 function Hero() {
   const navigate = useNavigate();
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  useEffect(() => {
+    const imageInterval = window.setInterval(() => {
+      setActiveImageIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
+    }, 3000);
+
+    return () => window.clearInterval(imageInterval);
+  }, []);
 
   return (
     <section className="hero">
@@ -67,13 +90,17 @@ function Hero() {
 
         
 
-        <div className="hero-image-card">
+        <div className={`hero-image-card ${activeImageIndex === 3 ? "hero-image-card-logo" : ""}`}>
 
-          <img
-            src={hero}
-            alt="Event Management"
-            className="hero-image"
-          />
+          {heroSlides.map((slide, index) => (
+            <img
+              key={slide.src}
+              src={slide.src}
+              alt={activeImageIndex === index ? slide.alt : ""}
+              aria-hidden={activeImageIndex !== index}
+              className={`hero-image ${activeImageIndex === index ? "is-active" : ""} ${slide.className || ""}`}
+            />
+          ))}
 
           <div className="hero-image-overlay"></div>
 

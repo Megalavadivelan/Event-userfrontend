@@ -497,6 +497,42 @@
   color: #a1a1aa;
 }
 
+.contact-social-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.contact-social-link {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 7px;
+  background: rgba(124, 58, 237, 0.16);
+  color: #c084fc;
+  font-size: 16px;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.contact-social-link:hover,
+.contact-social-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(192, 132, 252, 0.8);
+  background: rgba(124, 58, 237, 0.32);
+  color: #ffffff;
+  outline: none;
+}
+
 
 /* =========================================================
    FORM CONTAINER

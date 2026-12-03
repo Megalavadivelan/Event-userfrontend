@@ -1,5 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
+import {
+  FaInstagram,
+  FaWhatsapp,
+  FaTwitter,
+  FaTelegramPlane,
+} from "react-icons/fa";
 import "../styles/Contact.css";
 
 const API_URL = "https://event-userbackend.vercel.app";
@@ -201,6 +207,44 @@ const Contact = () => {
                 <h3>Working Hours</h3>
                 <p>Monday - Saturday</p>
                 <p>9:00 AM - 6:00 PM</p>
+                <div className="contact-social-links" aria-label="Social media links">
+                  <a
+                    href="https://www.instagram.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="contact-social-link"
+                  >
+                    <FaInstagram />
+                  </a>
+                  <a
+                    href="https://www.whatsapp.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp"
+                    className="contact-social-link"
+                  >
+                    <FaWhatsapp />
+                  </a>
+                  <a
+                    href="https://twitter.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Twitter"
+                    className="contact-social-link"
+                  >
+                    <FaTwitter />
+                  </a>
+                  <a
+                    href="https://telegram.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Telegram"
+                    className="contact-social-link"
+                  >
+                    <FaTelegramPlane />
+                  </a>
+                </div>
               </div>
             </div>
 
