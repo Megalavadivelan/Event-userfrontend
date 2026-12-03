@@ -65,7 +65,7 @@ function Hero() {
       {/* Right Image */}
       <div className="hero-image-wrapper">
 
-        <div className="hero-image-glow"></div>
+        
 
         <div className="hero-image-card">
 
@@ -77,7 +77,7 @@ function Hero() {
 
           <div className="hero-image-overlay"></div>
 
-          {/* Floating Badge */}
+        
           <div className="hero-floating-card">
             <div className="floating-icon">
               ✨

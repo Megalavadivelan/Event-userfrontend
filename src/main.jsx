@@ -6,8 +6,13 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App.jsx";
 import "./styles/Theme.css";
 
+const savedTheme = localStorage.getItem("theme");
 document.documentElement.dataset.theme =
-  localStorage.getItem("theme") === "light" ? "light" : "dark";
+  savedTheme === "light" ||
+  savedTheme === "blue" ||
+  savedTheme === "orange"
+    ? savedTheme
+    : "dark";
 
 ReactDOM.createRoot(
   document.getElementById("root")

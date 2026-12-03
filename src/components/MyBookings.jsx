@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "../styles/MyBookings.css";
 
-const API_URL = "https://event-userbackend.vercel.app/";
+const API_URL = "https://event-userbackend.vercel.app";
 
 const MyBookings = () => {
   const [bookings, setBookings] = useState([]);

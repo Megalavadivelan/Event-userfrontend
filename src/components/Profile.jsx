@@ -11,9 +11,14 @@ const Profile = () => {
   const [activeSection, setActiveSection] = useState("personal");
   const [message, setMessage] = useState("");
 
-  const [theme, setTheme] = useState(
-    localStorage.getItem("theme") === "light" ? "light" : "dark"
-  );
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem("theme");
+    return savedTheme === "light" ||
+      savedTheme === "blue" ||
+      savedTheme === "orange"
+      ? savedTheme
+      : "dark";
+  });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -414,6 +419,46 @@ const Profile = () => {
                   </div>
 
                   {theme === "light" && (
+                    <span className="profile-theme-check">✓</span>
+                  )}
+                </button>
+
+                <button
+                  className={theme === "blue" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("blue")}
+                >
+                  <div className="profile-theme-preview blue-preview">
+                    <span>🌊</span>
+                    <div></div>
+                    <div></div>
+                  </div>
+
+                  <div className="profile-theme-description">
+                    <h3>Blue Mode</h3>
+                    <p>A cool blue interface with ocean-inspired accents.</p>
+                  </div>
+
+                  {theme === "blue" && (
+                    <span className="profile-theme-check">✓</span>
+                  )}
+                </button>
+
+                <button
+                  className={theme === "orange" ? "profile-theme-option selected" : "profile-theme-option"}
+                  onClick={() => setTheme("orange")}
+                >
+                  <div className="profile-theme-preview orange-preview">
+                    <span>🔥</span>
+                    <div></div>
+                    <div></div>
+                  </div>
+
+                  <div className="profile-theme-description">
+                    <h3>Orange Mode</h3>
+                    <p>A warm orange interface with sunset-inspired accents.</p>
+                  </div>
+
+                  {theme === "orange" && (
                     <span className="profile-theme-check">✓</span>
                   )}
                 </button>
