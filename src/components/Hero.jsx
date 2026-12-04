@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Hero.css";
 import hero from "../assets/hero.jpg";
@@ -20,13 +20,35 @@ const heroSlides = [
 function Hero() {
   const navigate = useNavigate();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [turningImageIndex, setTurningImageIndex] = useState(null);
+  const activeImageIndexRef = useRef(0);
+  const turnTimeoutRef = useRef(null);
 
   useEffect(() => {
     const imageInterval = window.setInterval(() => {
-      setActiveImageIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
+      const previousIndex = activeImageIndexRef.current;
+      const nextIndex = (previousIndex + 1) % heroSlides.length;
+
+      activeImageIndexRef.current = nextIndex;
+      setTurningImageIndex(previousIndex);
+      setActiveImageIndex(nextIndex);
+
+      if (turnTimeoutRef.current) {
+        window.clearTimeout(turnTimeoutRef.current);
+      }
+
+      turnTimeoutRef.current = window.setTimeout(() => {
+        setTurningImageIndex(null);
+      }, 850);
     }, 3000);
 
-    return () => window.clearInterval(imageInterval);
+    return () => {
+      window.clearInterval(imageInterval);
+
+      if (turnTimeoutRef.current) {
+        window.clearTimeout(turnTimeoutRef.current);
+      }
+    };
   }, []);
 
   return (
@@ -98,7 +120,14 @@ function Hero() {
               src={slide.src}
               alt={activeImageIndex === index ? slide.alt : ""}
               aria-hidden={activeImageIndex !== index}
-              className={`hero-image ${activeImageIndex === index ? "is-active" : ""} ${slide.className || ""}`}
+              className={[
+                "hero-image",
+                activeImageIndex === index ? "is-active" : "",
+                turningImageIndex === index ? "is-turning-away" : "",
+                slide.className || "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
             />
           ))}
 

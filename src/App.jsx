@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 
 import MainLayout from "./components/MainLayout.jsx";
 import PageTransition from "./components/PageTransition.jsx";
+import GlobalAIChatbot from "./components/GlobalAIChatbot.jsx";
 
 import Login from "./components/login.jsx";
 import Signup from "./components/SignUp.jsx";
@@ -27,6 +28,12 @@ function App() {
   const location = useLocation();
   const previousPath = useRef(location.pathname);
   const [showTransition, setShowTransition] = useState(false);
+  const isAuthenticated = Boolean(
+    localStorage.getItem("token") && localStorage.getItem("user")
+  );
+  const isAuthenticationPage = ["/", "/login", "/signup", "/adminlogin"].includes(
+    location.pathname
+  );
 
   useEffect(() => {
     if (previousPath.current === location.pathname) {
@@ -158,6 +165,7 @@ function App() {
       {showTransition && (
         <PageTransition key={location.pathname} />
       )}
+      {isAuthenticated && !isAuthenticationPage && <GlobalAIChatbot />}
     </>
   );
 }
