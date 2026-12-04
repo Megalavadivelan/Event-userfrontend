@@ -1,5 +1,5 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
+import Memories from "./Memories.jsx";
 import "../styles/About.css";
 
 const About = () => {
@@ -182,6 +182,8 @@ const About = () => {
           </div>
 
         </section>
+
+        <Memories />
 
         {/* CTA */}
         <section className="about-cta">

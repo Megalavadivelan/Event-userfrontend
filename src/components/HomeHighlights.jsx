@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import Memories from "./Memories.jsx";
 import "../styles/HomeHighlights.css";
 
 const EVENTS_API =
@@ -405,6 +406,8 @@ function HomeHighlights() {
         </div>
 
       </div>
+
+      <Memories />
 
       {/* =================================================
           HAPPY ORGANIZERS

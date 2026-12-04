@@ -1,0 +1,154 @@
+.memories-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1300px;
+  margin: 110px auto 0;
+}
+
+.memories-heading {
+  max-width: 680px;
+  margin: 0 auto 35px;
+  text-align: center;
+}
+
+.memories-eyebrow {
+  color: #c27aff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.memories-heading h2 {
+  margin: 12px 0;
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.memories-heading h2 strong {
+  background: linear-gradient(90deg, #ffffff, #bd72ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.memories-heading p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.memories-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.memory-column-viewport {
+  --memory-viewport-height: clamp(480px, 62vh, 630px);
+  height: var(--memory-viewport-height);
+  overflow: hidden;
+  border-radius: 18px;
+  outline: none;
+}
+
+.memory-column-viewport:focus-visible {
+  outline: 2px solid rgba(195, 110, 255, 0.8);
+  outline-offset: 4px;
+}
+
+.memories-track {
+  display: flex;
+  flex-direction: column;
+  animation: memoriesScrollUp var(--memory-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+.memories-track-reverse {
+  animation-direction: reverse;
+}
+
+.memory-column-viewport:hover .memories-track,
+.memory-column-viewport:focus-within .memories-track {
+  animation-play-state: paused;
+}
+
+.memory-set {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.memory-photo-card {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 calc((var(--memory-viewport-height) - 32px) / 3);
+  height: calc((var(--memory-viewport-height) - 32px) / 3);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(170, 90, 230, 0.35);
+  border-radius: 15px;
+  background: rgba(20, 12, 28, 0.95);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.memory-photo-card:hover {
+  border-color: rgba(205, 130, 255, 0.8);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.38),
+    0 0 20px rgba(140, 50, 220, 0.2);
+}
+
+.memory-photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.memory-photo-card:hover img {
+  transform: scale(1.05);
+}
+
+@keyframes memoriesScrollUp {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 650px) {
+  .memories-heading h2 {
+    font-size: 30px;
+  }
+
+  .memories-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-column-viewport {
+    --memory-viewport-height: 480px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memories-track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .memory-photo-card img {
+    transition: none;
+  }
+}
