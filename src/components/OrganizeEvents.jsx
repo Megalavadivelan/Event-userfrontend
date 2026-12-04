@@ -81,6 +81,13 @@ try {
     );
   }
 
+  if (response.data.notificationEmailSent === false) {
+    alert(
+      response.data.notificationEmailError ||
+      "Your request was saved, but the confirmation email could not be sent."
+    );
+  }
+
   setShowSuccess(true);
   submissionKeyRef.current = null;
 
