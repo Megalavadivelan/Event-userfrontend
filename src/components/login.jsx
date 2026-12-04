@@ -70,7 +70,7 @@ function Login() {
     setIsLaunching(true);
     const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
-      : 1900;
+      : 3100;
 
     window.setTimeout(() => {
       navigate("/home", {

@@ -49,7 +49,7 @@ function App() {
 
     const timeoutId = window.setTimeout(() => {
       setShowTransition(false);
-    }, 1900);
+    }, 3100);
 
     return () => window.clearTimeout(timeoutId);
   }, [location.pathname, location.state]);

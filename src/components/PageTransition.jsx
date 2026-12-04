@@ -26,6 +26,10 @@ function PageTransition() {
         <span className="login-rocket-trail"></span>
         <span className="login-rocket">🚀</span>
       </div>
+      <div className="login-rocket-flight login-rocket-flight-reverse">
+        <span className="login-rocket-trail"></span>
+        <span className="login-rocket">🚀</span>
+      </div>
     </div>
   );
 }
