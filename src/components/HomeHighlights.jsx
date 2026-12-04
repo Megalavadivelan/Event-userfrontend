@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../styles/HomeHighlights.css";
@@ -11,6 +11,10 @@ function HomeHighlights() {
 
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [comments, setComments] = useState([]);
+  const [commentsLoading, setCommentsLoading] = useState(true);
+  const [commentsError, setCommentsError] = useState("");
+  const [commentsRetry, setCommentsRetry] = useState(0);
 
   /* =====================================================
      FETCH EVENTS
@@ -53,6 +57,113 @@ function HomeHighlights() {
 
     fetchEvents();
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchComments = async () => {
+      setCommentsLoading(true);
+      setCommentsError("");
+
+      try {
+        const response = await axios.get(
+          "https://event-userbackend.vercel.app/comments/public",
+          { signal: controller.signal }
+        );
+        const responseData = response.data;
+        const commentData = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.comments)
+            ? responseData.comments
+            : Array.isArray(responseData?.data)
+              ? responseData.data
+              : Array.isArray(responseData?.data?.comments)
+                ? responseData.data.comments
+                : null;
+
+        if (!commentData) {
+          throw new Error("The comments service returned an invalid response.");
+        }
+
+        setComments(commentData);
+      } catch (error) {
+        if (error.code === "ERR_CANCELED") {
+          return;
+        }
+
+        console.error("Failed to fetch community comments:", error);
+        setCommentsError(
+          error.response?.data?.message ||
+            "Community comments could not be loaded."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setCommentsLoading(false);
+        }
+      }
+    };
+
+    fetchComments();
+
+    return () => controller.abort();
+  }, [commentsRetry]);
+
+  useEffect(() => {
+    const refreshComments = () => {
+      setCommentsRetry((attempt) => attempt + 1);
+    };
+
+    window.addEventListener("community-comment-created", refreshComments);
+    return () =>
+      window.removeEventListener("community-comment-created", refreshComments);
+  }, []);
+
+  const renderCommentCard = (comment, index) => {
+    const name = comment.name || "Eventora community member";
+    const profileImage =
+      comment.profileImage || comment.avatarUrl || comment.image || "";
+    const initials = name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join("")
+      .toUpperCase();
+    const role =
+      String(comment.role || "").toLowerCase() === "organizer"
+        ? "Event Organizer"
+        : "Event User";
+
+    return (
+      <article
+        className="organizer-card"
+        key={comment._id || comment.id || `${name}-${index}`}
+      >
+        <div className="quote-icon" aria-hidden="true">
+          “
+        </div>
+        <p>{comment.comment || comment.text}</p>
+        <div className="organizer-user">
+          <div className="organizer-avatar">
+            {initials || "E"}
+            {profileImage && (
+              <img
+                src={profileImage}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            )}
+          </div>
+          <div>
+            <strong>{name}</strong>
+            <span>{role}</span>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   /* =====================================================
      IMAGE URL
@@ -313,111 +424,53 @@ function HomeHighlights() {
           </h2>
 
           <p>
-            See what organizers have to say
-            about their Eventora experience.
+            Hear from the users and organizers who make our community special.
           </p>
 
         </div>
 
-        <div className="organizer-cards">
-
-          <div className="organizer-card">
-
-            <div className="quote-icon">
-              “
-            </div>
-
-            <p>
-              Eventora made organizing our event
-              incredibly simple. Everything was
-              smooth and well managed.
-            </p>
-
-            <div className="organizer-user">
-
-              <div className="organizer-avatar">
-                A
-              </div>
-
-              <div>
-                <strong>
-                  Arun Kumar
-                </strong>
-
-                <span>
-                  Event Organizer
-                </span>
-              </div>
-
-            </div>
-
+        {commentsLoading ? (
+          <div className="empty-highlight" role="status">
+            <p>Loading community comments...</p>
           </div>
-
-          <div className="organizer-card">
-
-            <div className="quote-icon">
-              “
-            </div>
-
-            <p>
-              We were able to reach more people
-              and manage registrations easily.
-              A great platform for events.
-            </p>
-
-            <div className="organizer-user">
-
-              <div className="organizer-avatar">
-                S
-              </div>
-
-              <div>
-                <strong>
-                  Sneha Priya
-                </strong>
-
-                <span>
-                  Event Organizer
-                </span>
-              </div>
-
-            </div>
-
+        ) : commentsError ? (
+          <div className="empty-highlight" role="alert">
+            <p>{commentsError}</p>
+            <button
+              type="button"
+              className="comments-retry-btn"
+              onClick={() => setCommentsRetry((attempt) => attempt + 1)}
+            >
+              Try again
+            </button>
           </div>
-
-          <div className="organizer-card">
-
-            <div className="quote-icon">
-              “
-            </div>
-
-            <p>
-              From creating the event to connecting
-              with attendees, Eventora made the
-              whole experience effortless.
-            </p>
-
-            <div className="organizer-user">
-
-              <div className="organizer-avatar">
-                R
-              </div>
-
-              <div>
-                <strong>
-                  Rahul Dev
-                </strong>
-
-                <span>
-                  Event Organizer
-                </span>
-              </div>
-
-            </div>
-
+        ) : comments.length === 0 ? (
+          <div className="empty-highlight">
+            <p>Be the first to share a comment with the community.</p>
           </div>
-
-        </div>
+        ) : comments.length >= 3 ? (
+          <div
+            className="organizer-carousel-viewport"
+            style={{ "--review-duration": `${comments.length * 7}s` }}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Community comments"
+            tabIndex={0}
+          >
+            <div className="organizer-cards-track">
+              <div className="organizer-cards-group">
+                {comments.map(renderCommentCard)}
+              </div>
+              <div className="organizer-cards-group" aria-hidden="true">
+                {comments.map(renderCommentCard)}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="organizer-cards organizer-cards-static">
+            {comments.map(renderCommentCard)}
+          </div>
+        )}
 
       </div>
 

@@ -115,27 +115,6 @@ const Profile = () => {
     }));
   };
 
-  // PROFILE IMAGE UPLOAD
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onloadend = () => {
-      setProfileImage(reader.result);
-      setAvatarType("person");
-    };
-
-    reader.readAsDataURL(file);
-  };
-
   // REMOVE PROFILE IMAGE
   const handleRemoveImage = () => {
     setProfileImage("");
@@ -316,14 +295,6 @@ const Profile = () => {
                 )}
               </div>
 
-              <label
-                htmlFor="profile-image-upload"
-                className="profile-camera-button"
-                title="Change profile picture"
-              >
-                📷
-              </label>
-
               {(profileImage || avatarType !== "person") && (
                 <button
                   type="button"
@@ -335,14 +306,6 @@ const Profile = () => {
                   ✕
                 </button>
               )}
-
-              <input
-                id="profile-image-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                hidden
-              />
             </div>
 
             <div className="profile-avatar-options" aria-label="Profile image options">
@@ -364,25 +327,15 @@ const Profile = () => {
                 <GirlAvatar />
                 <span>Girl</span>
               </button>
-              <label
-                htmlFor="profile-image-upload-option"
+              <button
+                type="button"
                 className={avatarType === "person" && profileImage ? "profile-avatar-option active" : "profile-avatar-option"}
-                title="Use your person image"
+                onClick={() => handleAvatarSelect("person")}
+                title="Use initials avatar"
               >
-                {profileImage ? (
-                  <img src={profileImage} alt="Person" />
-                ) : (
-                  <span className="profile-person-option">👤</span>
-                )}
-                <span>Person</span>
-              </label>
-              <input
-                id="profile-image-upload-option"
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                hidden
-              />
+                <span className="profile-person-option">👤</span>
+                <span>Initials</span>
+              </button>
             </div>
 
             <h2>{formData.name || "Eventora User"}</h2>

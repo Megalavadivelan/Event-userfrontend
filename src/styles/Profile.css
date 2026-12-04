@@ -362,27 +362,6 @@
   font-weight: 800;
 }
 
-.profile-camera-button {
-  position: absolute;
-  right: 0;
-  bottom: 3px;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid var(--profile-card-secondary);
-  border-radius: 50%;
-  background: linear-gradient(135deg, #c084fc, #7c3aed);
-  cursor: pointer;
-  font-size: 14px;
-  transition: 0.3s;
-}
-
-.profile-camera-button:hover {
-  transform: scale(1.12);
-}
-
 .profile-remove-image-button {
   position: absolute;
   right: -2px;

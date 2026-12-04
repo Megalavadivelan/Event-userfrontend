@@ -79,6 +79,8 @@ function AddCommentModal({ user, onClose }) {
           email: email.trim(),
           role,
           comment: comment.trim(),
+          profileImage: user?.profileImage || user?.image || "",
+          avatarType: user?.avatarType || "person",
         },
         {
           headers: {
@@ -94,6 +96,7 @@ function AddCommentModal({ user, onClose }) {
         );
       }
 
+      window.dispatchEvent(new Event("community-comment-created"));
       setSubmitted(true);
     } catch (requestError) {
       const errorMessage =
