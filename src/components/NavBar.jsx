@@ -38,7 +38,10 @@ const Navbar = () => {
   const [eventOpen, setEventOpen] = useState(false);
   const [profileUser, setProfileUser] = useState(getStoredUser);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [failedProfileImage, setFailedProfileImage] = useState("");
   const navigate = useNavigate();
+  const profileImageUrl =
+    profileUser?.profileImage || profileUser?.image || "";
 
   useEffect(() => {
     const refreshProfile = () => {
@@ -225,10 +228,11 @@ const Navbar = () => {
           aria-label="Go to your profile"
           title="Profile"
         >
-          {profileUser?.profileImage || profileUser?.image ? (
+          {profileImageUrl && failedProfileImage !== profileImageUrl ? (
             <img
-              src={profileUser.profileImage || profileUser.image}
+              src={profileImageUrl}
               alt=""
+              onError={() => setFailedProfileImage(profileImageUrl)}
             />
           ) : profileUser?.avatarType === "boy" ? (
             <span aria-hidden="true">👨🏻</span>

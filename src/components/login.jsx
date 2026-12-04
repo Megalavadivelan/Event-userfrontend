@@ -11,10 +11,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 function Login() {
-  console.log(
-  "GOOGLE CLIENT ID:",
-  import.meta.env.VITE_GOOGLE_CLIENT_ID
-);
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
