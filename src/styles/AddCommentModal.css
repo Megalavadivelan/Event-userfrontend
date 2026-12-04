@@ -98,10 +98,6 @@
   font-size: 14px;
 }
 
-.add-comment-form input[readonly] {
-  opacity: 0.8;
-}
-
 .add-comment-form textarea {
   min-height: 120px;
   resize: vertical;

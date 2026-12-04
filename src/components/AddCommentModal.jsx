@@ -9,14 +9,14 @@ const countWords = (text) =>
   text.trim() ? text.trim().split(/\s+/).length : 0;
 
 function AddCommentModal({ user, onClose }) {
+  const [name, setName] = useState(user?.name || user?.username || "");
+  const [email, setEmail] = useState(user?.email || user?.userEmail || "");
   const [role, setRole] = useState("");
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const name = user?.name || user?.username || "";
-  const email = user?.email || user?.userEmail || "";
   const wordCount = countWords(comment);
 
   useEffect(() => {
@@ -59,7 +59,7 @@ function AddCommentModal({ user, onClose }) {
     }
 
     if (!name.trim() || !email.trim()) {
-      setError("Your name and email are missing from your profile.");
+      setError("Please enter your name and email.");
       return;
     }
 
@@ -155,12 +155,30 @@ function AddCommentModal({ user, onClose }) {
           <form className="add-comment-form" onSubmit={handleSubmit}>
             <label>
               Name
-              <input type="text" value={name} readOnly required />
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setError("");
+                }}
+                autoComplete="name"
+                required
+              />
             </label>
 
             <label>
               Email
-              <input type="email" value={email} readOnly required />
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError("");
+                }}
+                autoComplete="email"
+                required
+              />
             </label>
 
             <label>
