@@ -226,7 +226,7 @@ function AdminLogin() {
             LOGIN FORM
         ========================== */}
 
-        <form onSubmit={handleAdminLogin}>
+        <form onSubmit={handleAdminLogin} autoComplete="off">
 
           {/* =========================
               EMAIL
@@ -240,6 +240,7 @@ function AdminLogin() {
 
             <input
               type="email"
+              autoComplete="off"
               placeholder="Enter admin email"
               value={email}
               onChange={(e) => {
@@ -278,6 +279,7 @@ function AdminLogin() {
                     ? "text"
                     : "password"
                 }
+                autoComplete="off"
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => {

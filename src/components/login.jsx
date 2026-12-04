@@ -303,7 +303,7 @@ function Login() {
 
         {/* LOGIN FORM */}
 
-        <form onSubmit={handleLogin}>
+        <form onSubmit={handleLogin} autoComplete="off">
 
           {/* EMAIL */}
 
@@ -311,6 +311,7 @@ function Login() {
 
             <input
               type="email"
+              autoComplete="off"
               placeholder="Enter Email"
               value={email}
               onChange={(e) => {
@@ -339,6 +340,7 @@ function Login() {
 
               <input
                 type={showPassword ? "text" : "password"}
+                autoComplete="off"
                 placeholder="Enter Password"
                 value={password}
                 onChange={(e) => {
