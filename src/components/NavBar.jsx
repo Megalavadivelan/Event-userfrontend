@@ -1,13 +1,58 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../styles/NavBar.css";
+import AddCommentModal from "./AddCommentModal.jsx";
 
 const API_URL = "https://event-userbackend.vercel.app";
 
+const getStoredUser = () => {
+  const storedUser = localStorage.getItem("user");
+
+  if (!storedUser) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(storedUser);
+  } catch (error) {
+    console.error("Failed to read navbar profile:", error);
+    return null;
+  }
+};
+
+const getUserInitials = (user) => {
+  const name = user?.name || user?.username || "";
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return initials || "U";
+};
+
 const Navbar = () => {
   const [eventOpen, setEventOpen] = useState(false);
+  const [profileUser, setProfileUser] = useState(getStoredUser);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const refreshProfile = () => {
+      setProfileUser(getStoredUser());
+    };
+
+    window.addEventListener("user-profile-updated", refreshProfile);
+    window.addEventListener("storage", refreshProfile);
+
+    return () => {
+      window.removeEventListener("user-profile-updated", refreshProfile);
+      window.removeEventListener("storage", refreshProfile);
+    };
+  }, []);
 
   // =====================================================
   // SIGN OUT
@@ -113,9 +158,9 @@ const Navbar = () => {
           Organize Events
         </Link>
 
-        {/* PROFILE */}
-        <Link to="/profile" className="nav-link">
-          Profile
+        {/* ABOUT */}
+        <Link to="/about" className="nav-link">
+          About
         </Link>
 
         {/* MORE DROPDOWN */}
@@ -144,14 +189,6 @@ const Navbar = () => {
 
           {eventOpen && (
             <div className="events-menu">
-
-              <Link
-                to="/about"
-                className="dropdown-item"
-              >
-                About
-              </Link>
-
               <Link
                 to="/contact"
                 className="dropdown-item"
@@ -166,20 +203,61 @@ const Navbar = () => {
                 My Bookings
               </Link>
 
+              <button
+                type="button"
+                className="dropdown-item dropdown-item-button"
+                onClick={() => {
+                  setEventOpen(false);
+                  setCommentsOpen(true);
+                }}
+              >
+                Comments
+              </button>
+
             </div>
           )}
         </div>
+
+        {/* PROFILE AVATAR */}
+        <Link
+          to="/profile"
+          className="navbar-profile-avatar"
+          aria-label="Go to your profile"
+          title="Profile"
+        >
+          {profileUser?.profileImage || profileUser?.image ? (
+            <img
+              src={profileUser.profileImage || profileUser.image}
+              alt=""
+            />
+          ) : profileUser?.avatarType === "boy" ? (
+            <span aria-hidden="true">👨🏻</span>
+          ) : profileUser?.avatarType === "girl" ? (
+            <span aria-hidden="true">👩🏻</span>
+          ) : (
+            <span aria-hidden="true">{getUserInitials(profileUser)}</span>
+          )}
+        </Link>
 
         {/* SIGN OUT */}
         <button
           type="button"
           className="signout-button"
           onClick={handleSignOut}
+          aria-label="Sign out"
+          title="Sign out"
         >
-          Sign Out
+          <span aria-hidden="true">→</span>
         </button>
 
       </div>
+
+      {commentsOpen && (
+        <AddCommentModal
+          user={profileUser}
+          onClose={() => setCommentsOpen(false)}
+        />
+      )}
     </nav>
   );
 };

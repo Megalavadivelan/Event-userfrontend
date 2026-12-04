@@ -1,10 +1,15 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
 
 const PROFILE_API_URL = "http://localhost:2005";
+
+const saveUserToStorage = (updatedUser) => {
+  localStorage.setItem("user", JSON.stringify(updatedUser));
+  window.dispatchEvent(new Event("user-profile-updated"));
+};
 
 const BoyAvatar = () => (
   <svg viewBox="0 0 120 120" role="img" aria-label="Boy avatar">
@@ -143,7 +148,7 @@ const Profile = () => {
       avatarType: "person",
     };
 
-    localStorage.setItem("user", JSON.stringify(updatedUser));
+    saveUserToStorage(updatedUser);
     setUser(updatedUser);
 
     setMessage("Profile image removed successfully!");
@@ -164,7 +169,7 @@ const Profile = () => {
       avatarType: type,
     };
 
-    localStorage.setItem("user", JSON.stringify(updatedUser));
+    saveUserToStorage(updatedUser);
     setUser(updatedUser);
   };
 
@@ -233,7 +238,7 @@ const Profile = () => {
         ? { ...updatedUser, ...response.data.user }
         : updatedUser;
 
-      localStorage.setItem("user", JSON.stringify(savedUser));
+      saveUserToStorage(savedUser);
       setUser(savedUser);
       setIsEditingPersonalInfo(false);
       setMessageType("success");
