@@ -1,6 +1,6 @@
 import "../styles/SignUp.css";
 
-import { FcGoogle } from "react-icons/fc";
+import { GoogleLogin } from "@react-oauth/google";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 import {
@@ -201,6 +201,40 @@ function Signup() {
 
     }
 
+  };
+
+  const handleGoogleSignup = async (credentialResponse) => {
+    const credential = credentialResponse?.credential;
+
+    if (!credential) {
+      alert("Google verification failed. Please try again.");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "https://event-userbackend.vercel.app/auth/google",
+        { credential }
+      );
+      const { success, token, user, message } = response.data;
+
+      if (!success || !token || !user) {
+        alert(message || "Google sign-up failed. Please try again.");
+        return;
+      }
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      navigate("/home", { replace: true });
+    } catch (error) {
+      console.error("Google sign-up error:", error);
+      alert(
+        error.response?.data?.message ||
+          "Unable to connect to Google sign-up. Please try again."
+      );
+    }
   };
 
 
@@ -426,18 +460,19 @@ function Signup() {
         </p>
 
 
-        <button
-          id="google"
-          type="button"
-        >
-
-          <FcGoogle size={22} />
-
-          <span>
-            Sign in with Google
-          </span>
-
-        </button>
+        <div className="signup-google-login">
+          <GoogleLogin
+            onSuccess={handleGoogleSignup}
+            onError={() => {
+              alert("Google sign-up failed. Please try again.");
+            }}
+            theme="outline"
+            size="medium"
+            text="signup_with"
+            shape="pill"
+            width="300"
+          />
+        </div>
 
 
         {/* =========================
