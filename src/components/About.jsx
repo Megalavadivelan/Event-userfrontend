@@ -48,45 +48,36 @@ const About = () => {
 
       <div className="about-container">
 
-        {/* HERO */}
+        {/* OUR STORY */}
         <section className="about-hero">
 
           <div className="about-badge">
-            ✦ ABOUT EVENTORA
+            ✦ OUR STORY
           </div>
 
           <h1>
-            Discover Events.
+            Every Great Event
             <br />
-            <span>Make Memories.</span>
+            <span>Begins With an Idea</span>
           </h1>
 
           <p>
-            Eventora is a modern event management platform designed to
-            make discovering, exploring and participating in events
-            simple, exciting and effortless.
+            Eventora started with a simple idea: finding and organizing events
+            should be easier for everyone. We bring event discovery and event
+            management together, helping people find experiences they love and
+            organizers bring their ideas to life.
           </p>
-
-          <div className="about-buttons">
-
-            <button
-              className="about-primary-btn"
-              onClick={() => navigate("/events")}
-            >
-              Explore Events
-              <span>→</span>
-            </button>
-
-            <button
-              className="about-secondary-btn"
-              onClick={() => navigate("/organizereq")}
-            >
-              Organize an Event
-            </button>
-
-          </div>
-
         </section>
+
+        {/* MEMORIES */}
+        <div
+          ref={memoriesRef}
+          className={`about-memories-enter ${
+            memoriesVisible ? "is-visible" : ""
+          }`}
+        >
+          <Memories />
+        </div>
 
         {/* WHY EVENTORA */}
         <section className="why-eventora">
@@ -95,14 +86,14 @@ const About = () => {
             <span>WHY EVENTORA</span>
 
             <h2>
-              Everything you need
+              Why choose
               <br />
-              <strong>for amazing events.</strong>
+              <strong>Eventora?</strong>
             </h2>
 
             <p>
-              From discovering exciting events to creating unforgettable
-              experiences, Eventora brings everything together in one place.
+              Discover events, book simply, and enjoy a convenient event
+              management experience—all in one place.
             </p>
           </div>
 
@@ -113,11 +104,10 @@ const About = () => {
                 🔎
               </div>
 
-              <h3>Discover Events</h3>
+              <h3>Easy Event Discovery</h3>
 
               <p>
-                Explore a wide variety of events based on your interests,
-                location and preferences.
+                Find events that match your interests without the hassle.
               </p>
 
               <span className="card-number">01</span>
@@ -128,11 +118,10 @@ const About = () => {
                 🎟️
               </div>
 
-              <h3>Easy Registration</h3>
+              <h3>Simple Booking</h3>
 
               <p>
-                Find your favourite events and register with a simple
-                and convenient experience.
+                Reserve your place with a straightforward booking experience.
               </p>
 
               <span className="card-number">02</span>
@@ -143,11 +132,10 @@ const About = () => {
                 🎉
               </div>
 
-              <h3>Enjoy Experiences</h3>
+              <h3>Convenient Event Management</h3>
 
               <p>
-                Connect with people, attend exciting events and create
-                memories that last forever.
+                Keep event planning and organizer requests easy to manage.
               </p>
 
               <span className="card-number">03</span>
@@ -211,15 +199,6 @@ const About = () => {
 
         </section>
 
-        <div
-          ref={memoriesRef}
-          className={`about-memories-enter ${
-            memoriesVisible ? "is-visible" : ""
-          }`}
-        >
-          <Memories />
-        </div>
-
         {/* CTA */}
         <section className="about-cta">
 
@@ -237,13 +216,22 @@ const About = () => {
               Discover exciting events and be part of something memorable.
             </p>
 
-            <button
-              className="cta-button"
-              onClick={() => navigate("/events")}
-            >
-              Explore Events
-              <span>→</span>
-            </button>
+            <div className="about-cta-actions">
+              <button
+                className="cta-button"
+                onClick={() => navigate("/events")}
+              >
+                Explore Events
+                <span>→</span>
+              </button>
+
+              <button
+                className="about-secondary-btn"
+                onClick={() => navigate("/organizereq")}
+              >
+                Organize an Event
+              </button>
+            </div>
 
           </div>
 

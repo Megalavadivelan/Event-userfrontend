@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/OrganizeEvent.css";
@@ -6,6 +6,7 @@ import SuccessCelebration from "./SuccessCelebration.jsx";
 
 function OrganizeEvents() {
 const navigate = useNavigate();
+const submissionKeyRef = useRef(null);
 const [formData, setFormData] = useState({
 organizerName: "",
 email: "",
@@ -38,7 +39,6 @@ setFormData((prev) => ({
 const handleSubmit = async (e) => {
 e.preventDefault();
 
-
 try {
   setLoading(true);
   setShowSuccess(false);
@@ -50,6 +50,19 @@ try {
     return;
   }
 
+  const submissionFingerprint = JSON.stringify(formData);
+  if (
+    !submissionKeyRef.current ||
+    submissionKeyRef.current.fingerprint !== submissionFingerprint
+  ) {
+    submissionKeyRef.current = {
+      fingerprint: submissionFingerprint,
+      key:
+        globalThis.crypto?.randomUUID?.() ||
+        `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    };
+  }
+
   const response = await axios.post(
     "https://event-userbackend.vercel.app/organizer-requests/create",
     formData,
@@ -57,6 +70,7 @@ try {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
+        "Idempotency-Key": submissionKeyRef.current.key,
       },
     }
   );
@@ -68,6 +82,7 @@ try {
   }
 
   setShowSuccess(true);
+  submissionKeyRef.current = null;
 
   setFormData({
     organizerName: "",

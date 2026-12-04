@@ -256,27 +256,18 @@
 }
 
 
-/* =====================================================
-   BUTTONS
-===================================================== */
-
-.about-buttons {
-  display: flex;
-
-  justify-content: center;
-
-  gap: 14px;
-
-  margin-top: 32px;
-}
-
-.about-primary-btn,
 .about-secondary-btn {
   height: 48px;
 
   padding: 0 23px;
 
   border-radius: 11px;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+
+  background: rgba(255, 255, 255, 0.04);
+
+  color: rgba(255, 255, 255, 0.85);
 
   font-size: 14px;
 
@@ -285,52 +276,6 @@
   cursor: pointer;
 
   transition: 0.3s ease;
-}
-
-.about-primary-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  border: 1px solid rgba(205, 130, 255, 0.8);
-
-  background:
-    linear-gradient(
-      135deg,
-      #8039ad,
-      #54206f
-    );
-
-  color: white;
-
-  box-shadow:
-    0 0 20px rgba(140, 60, 210, 0.22);
-}
-
-.about-primary-btn:hover {
-  transform: translateY(-3px);
-
-  box-shadow:
-    0 0 30px rgba(160, 70, 240, 0.4);
-}
-
-.about-primary-btn span {
-  font-size: 18px;
-
-  transition: 0.3s ease;
-}
-
-.about-primary-btn:hover span {
-  transform: translateX(4px);
-}
-
-
-.about-secondary-btn {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-
-  background: rgba(255, 255, 255, 0.04);
-
-  color: rgba(255, 255, 255, 0.85);
 }
 
 .about-secondary-btn:hover {
@@ -700,6 +645,19 @@
   transform: translateX(4px);
 }
 
+.about-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.about-cta-actions .about-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .about-memories-enter {
   opacity: 0;
   transform: translateX(-70px);
@@ -808,14 +766,14 @@
     letter-spacing: -1.5px;
   }
 
-  .about-buttons {
+  .about-cta-actions {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .about-primary-btn,
-  .about-secondary-btn {
+  .about-cta-actions .cta-button,
+  .about-cta-actions .about-secondary-btn {
     width: 100%;
-
     justify-content: center;
   }
 
