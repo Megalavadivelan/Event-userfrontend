@@ -2,9 +2,9 @@
   position: fixed;
   right: max(20px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 1300;
   width: 58px;
   height: 58px;
-  z-index: 1300;
   pointer-events: none;
   font-family: inherit;
 }
@@ -22,23 +22,22 @@
   place-items: center;
   border: 1px solid rgba(var(--theme-accent-light-rgb, 190, 130, 255), 0.75);
   border-radius: 50%;
-  background:
-    linear-gradient(
-      140deg,
-      var(--theme-accent, #8b43bc),
-      var(--theme-accent-dark, #51206f)
-    );
+  background: linear-gradient(
+    140deg,
+    var(--theme-accent, #8b43bc),
+    var(--theme-accent-dark, #51206f)
+  );
   color: #fff;
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.38),
     0 0 24px rgba(var(--theme-accent-rgb, 155, 80, 220), 0.38);
   cursor: pointer;
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.ai-assistant-launcher:hover:not(:disabled) {
+.ai-assistant-launcher:hover {
   transform: translateY(-3px) scale(1.04);
   box-shadow:
     0 16px 34px rgba(0, 0, 0, 0.42),
@@ -50,10 +49,6 @@
 .ai-assistant-send:focus-visible {
   outline: 3px solid var(--theme-accent-bright, #d6a5ff);
   outline-offset: 3px;
-}
-
-.ai-assistant-launcher:disabled {
-  cursor: wait;
 }
 
 .ai-assistant-launcher svg {
@@ -72,92 +67,14 @@
   background: #54d68a;
 }
 
-.ai-assistant-rocket {
-  position: fixed;
-  top: var(--rocket-start-top);
-  left: var(--rocket-start-left);
-  z-index: 1400;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  font-size: 40px;
-  line-height: 1;
-  pointer-events: none;
-  filter:
-    drop-shadow(0 0 8px rgba(255, 204, 102, 0.95))
-    drop-shadow(0 0 18px rgba(var(--theme-accent-rgb, 155, 80, 220), 0.95));
-  animation: aiAssistantRocketLaunch 1500ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
-}
-
-@keyframes aiAssistantRocketLaunch {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(-35deg) scale(0.45);
-  }
-
-  10% {
-    opacity: 1;
-    transform: translate(0, -12px) rotate(-20deg) scale(0.82);
-  }
-
-  25% {
-    opacity: 1;
-    transform:
-      translate(
-        var(--rocket-flight-x-25, -45px),
-        var(--rocket-flight-y-25, -70px)
-      )
-      rotate(var(--rocket-flight-rotation-25, 15deg))
-      scale(0.92);
-  }
-
-  50% {
-    opacity: 1;
-    transform:
-      translate(
-        var(--rocket-flight-x-50, -95px),
-        var(--rocket-flight-y-50, -150px)
-      )
-      rotate(var(--rocket-flight-rotation-50, 45deg))
-      scale(1.08);
-  }
-
-  75% {
-    opacity: 1;
-    transform:
-      translate(
-        var(--rocket-flight-x-75, -145px),
-        var(--rocket-flight-y-75, -230px)
-      )
-      rotate(var(--rocket-flight-rotation-75, 70deg))
-      scale(1.12);
-  }
-
-  92% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform:
-      translate(
-        var(--rocket-flight-x, -190px),
-        var(--rocket-flight-y, -310px)
-      )
-      rotate(var(--rocket-flight-rotation, 25deg))
-      scale(0.72);
-  }
-}
-
 .ai-assistant-panel {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 20px);
+  bottom: calc(100% + 18px);
   display: flex;
   width: min(390px, calc(100vw - 32px));
   height: min(620px, calc(100dvh - 112px));
-  min-height: min(300px, calc(100dvh - 112px));
+  min-height: min(320px, calc(100dvh - 112px));
   max-height: calc(100dvh - 112px);
   flex-direction: column;
   overflow: hidden;
@@ -170,13 +87,13 @@
     0 22px 65px rgba(0, 0, 0, 0.48),
     0 0 35px rgba(var(--theme-accent-rgb, 155, 80, 220), 0.22);
   transform-origin: bottom right;
-  animation: aiAssistantPanelEnter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: aiAssistantPanelEnter 250ms ease both;
 }
 
 @keyframes aiAssistantPanelEnter {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.94);
+    transform: translateY(12px) scale(0.97);
   }
 
   to {
@@ -193,12 +110,11 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background:
-    linear-gradient(
-      120deg,
-      var(--theme-accent-dark, #552378),
-      var(--theme-accent, #8e48bf)
-    );
+  background: linear-gradient(
+    120deg,
+    var(--theme-accent-dark, #552378),
+    var(--theme-accent, #8e48bf)
+  );
   color: #fff;
 }
 
@@ -247,14 +163,6 @@
   background: rgba(0, 0, 0, 0.12);
   color: #fff;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-.ai-assistant-close:hover {
-  transform: rotate(90deg);
-  background: rgba(0, 0, 0, 0.24);
 }
 
 .ai-assistant-close span {
@@ -268,15 +176,13 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
+  align-items: stretch;
   gap: 14px;
   overflow-y: auto;
-  padding: 16px;
-  align-items: stretch;
   box-sizing: border-box;
+  padding: 16px;
   overscroll-behavior: contain;
-  scrollbar-color:
-    var(--theme-accent, #8b43bc)
-    transparent;
+  scrollbar-color: var(--theme-accent, #8b43bc) transparent;
 }
 
 .ai-chat-message {
@@ -287,7 +193,7 @@
   align-items: flex-start;
   align-self: flex-start;
   gap: 8px;
-  animation: aiMessageAppear 220ms ease both;
+  animation: aiMessageAppear 180ms ease both;
 }
 
 .ai-chat-message-user {
@@ -298,7 +204,7 @@
 @keyframes aiMessageAppear {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
 
   to {
@@ -323,16 +229,15 @@
 .ai-chat-message-user .ai-message-bubble {
   border-color: transparent;
   border-radius: 14px 14px 5px 14px;
-  background:
-    linear-gradient(
-      135deg,
-      var(--theme-accent, #8b43bc),
-      var(--theme-accent-dark, #51206f)
-    );
+  background: linear-gradient(
+    135deg,
+    var(--theme-accent, #8b43bc),
+    var(--theme-accent-dark, #51206f)
+  );
   color: #fff;
 }
 
-.ai-event-result {
+.ai-event-card {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
@@ -342,18 +247,24 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
 }
 
-.ai-event-heading {
+.ai-event-card-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
 
-.ai-event-heading h4 {
+.ai-event-card-heading h4 {
   margin: 0;
   color: var(--theme-text, #f8f3ff);
   font-size: 14px;
   line-height: 1.4;
+}
+
+.ai-event-category {
+  margin: 5px 0 0;
+  color: var(--theme-accent-light, #c99be8);
+  font-size: 11px;
 }
 
 .ai-event-status {
@@ -365,21 +276,14 @@
   color: var(--theme-accent-light, #c99be8);
   font-size: 10px;
   font-weight: 700;
-  text-transform: capitalize;
-}
-
-.ai-event-status[data-status="completed"] {
-  color: var(--theme-muted, #aaa0b5);
 }
 
 .ai-event-status[data-status="ongoing"] {
   color: var(--theme-accent-bright, #e0c3ff);
 }
 
-.ai-event-category {
-  margin: 6px 0 0;
-  color: var(--theme-accent-light, #c99be8);
-  font-size: 11px;
+.ai-event-status[data-status="completed"] {
+  color: var(--theme-muted, #aaa0b5);
 }
 
 .ai-event-description {
@@ -398,7 +302,7 @@
 
 .ai-event-details div {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: 8px;
   font-size: 11px;
   line-height: 1.45;
@@ -413,6 +317,13 @@
   margin: 0;
   color: var(--theme-text, #f8f3ff);
   overflow-wrap: anywhere;
+}
+
+.ai-event-countdown {
+  margin: 10px 0 0;
+  color: var(--theme-accent-light, #c99be8);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .ai-typing-indicator {
@@ -469,9 +380,9 @@
 
 .ai-assistant-composer {
   display: flex;
-  flex: 0 0 auto;
   width: auto;
   min-width: 0;
+  flex: 0 0 auto;
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
@@ -494,9 +405,9 @@
   width: 0;
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 auto;
   min-height: 40px;
   max-height: 100px;
+  flex: 1 1 auto;
   padding: 8px 0;
   resize: none;
   border: 0;
@@ -512,6 +423,10 @@
 .ai-assistant-composer textarea::placeholder {
   color: var(--theme-muted, #b9b0c2);
   opacity: 1;
+}
+
+.ai-assistant-composer textarea:disabled {
+  opacity: 0.7;
 }
 
 .ai-assistant-send {
@@ -586,7 +501,6 @@ html[data-theme="light"] .ai-assistant-panel {
   .ai-assistant-launcher,
   .ai-assistant-panel,
   .ai-chat-message,
-  .ai-assistant-rocket,
   .ai-typing-indicator span {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -1,5 +1,17 @@
 # React + Vite
 
+## Eventora AI chatbot
+
+The chatbot calls the User Side API at `POST /chatbot/ask`. The frontend uses
+`https://event-userbackend.vercel.app` by default; set the optional
+`VITE_USER_API_URL` build variable to the User Side API base URL for local or
+alternate deployments. Do not put AI provider keys in any `VITE_` variable.
+
+Configure `OPENAI_API_KEY` (and, if needed, `OPENAI_MODEL`) in the User Side
+backend environment for local development and the backend's production
+deployment. The chatbot uses the existing User Side MongoDB connection and
+Event model.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
