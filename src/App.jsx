@@ -24,6 +24,56 @@ import About from "./components/About.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
+const ROUTE_TRANSITIONS = {
+  "/": ["/home"],
+  "/login": ["/home"],
+  "/home": [
+    "/about",
+    "/contact",
+    "/profile",
+    "/organizereq",
+    "/events",
+    "/mybookings",
+  ],
+  "/about": [
+    "/home",
+    "/contact",
+    "/profile",
+    "/organizereq",
+    "/events",
+    "/mybookings",
+  ],
+  "/contact": [
+    "/about",
+    "/home",
+    "/profile",
+    "/organizereq",
+    "/events",
+    "/mybookings",
+  ],
+  "/organizereq": [
+    "/about",
+    "/contact",
+    "/home",
+    "/events",
+    "/mybookings",
+  ],
+  "/events": [
+    "/about",
+    "/contact",
+    "/home",
+    "/organizereq",
+    "/mybookings",
+  ],
+  "/mybookings": [
+    "/about",
+    "/contact",
+    "/home",
+    "/organizereq",
+    "/events",
+  ],
+};
+
 function App() {
   const location = useLocation();
   const previousPath = useRef(location.pathname);
@@ -43,12 +93,17 @@ function App() {
     const previousPathname = previousPath.current;
     previousPath.current = location.pathname;
 
+    const isAllowedTransition =
+      ROUTE_TRANSITIONS[previousPathname]?.includes(location.pathname);
+
     if (
+      !isAllowedTransition ||
       (location.state?.loginRocketPlayed &&
         (previousPathname === "/" ||
           previousPathname === "/login")) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
+      setShowTransition(false);
       return undefined;
     }
 

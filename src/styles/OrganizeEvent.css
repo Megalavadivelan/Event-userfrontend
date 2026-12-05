@@ -4,7 +4,7 @@
 
 .organize-page {
   min-height: 100vh;
-  padding: 55px 20px 70px;
+  padding: 22px 20px 70px;
   background:
     radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.14), transparent 30%),
     radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.10), transparent 30%),
@@ -66,9 +66,12 @@
 }
 
 .organize-page-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 20px;
 }
 
 .organized-events-button {
@@ -551,7 +554,7 @@
 @media (max-width: 768px) {
 
   .organize-page {
-    padding: 40px 15px 55px;
+    padding: 24px 15px 55px;
   }
 
   .organize-header {
@@ -559,7 +562,8 @@
   }
 
   .organize-page-actions {
-    margin-bottom: 18px;
+    position: static;
+    margin-bottom: 12px;
   }
 
   .organized-events-button {
@@ -612,7 +616,7 @@
 @media (max-width: 480px) {
 
   .organize-page {
-    padding: 30px 12px 45px;
+    padding: 22px 12px 45px;
   }
 
   .small-title {

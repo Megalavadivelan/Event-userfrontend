@@ -22,6 +22,173 @@ const getEventField = (event, field) =>
     ? event[field]
     : "";
 
+const createRocketFlightStyle = (origin) => {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const startX = origin.left + origin.width / 2;
+  const startY = origin.top + origin.height / 2;
+  let targetX = 0;
+  let targetY = 0;
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    targetX = Math.random() * width;
+    targetY = Math.random() * height * 0.72;
+
+    if (
+      Math.hypot(targetX - startX, targetY - startY) >=
+      Math.min(width, height) * 0.25
+    ) {
+      break;
+    }
+  }
+
+  const deltaX = targetX - startX;
+  const deltaY = targetY - startY;
+  const distance = Math.max(1, Math.hypot(deltaX, deltaY));
+  const curve = (Math.random() - 0.5) * 110;
+  const perpendicularX = -deltaY / distance;
+  const perpendicularY = deltaX / distance;
+  const heading = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 45;
+  const flightStyle = {
+    "--rocket-start-left": `${startX - 22}px`,
+    "--rocket-start-top": `${startY - 22}px`,
+    "--rocket-flight-x": `${deltaX}px`,
+    "--rocket-flight-y": `${deltaY}px`,
+    "--rocket-flight-rotation": `${heading}deg`,
+  };
+
+  [25, 50, 75].forEach((percentage) => {
+    const progress = percentage / 100;
+    const curveOffset = curve * Math.sin(Math.PI * progress);
+    const rotationOffset = (Math.random() - 0.5) * 30;
+
+    flightStyle[`--rocket-flight-x-${percentage}`] = `${
+      deltaX * progress + perpendicularX * curveOffset
+    }px`;
+    flightStyle[`--rocket-flight-y-${percentage}`] = `${
+      deltaY * progress + perpendicularY * curveOffset
+    }px`;
+    flightStyle[`--rocket-flight-rotation-${percentage}`] =
+      `${heading + rotationOffset}deg`;
+  });
+
+  return flightStyle;
+};
+
+function playRocketLaunchSound() {
+  const AudioContextConstructor =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    console.warn("Rocket launch sound is unavailable in this browser.");
+    return;
+  }
+
+  let audioContext;
+
+  try {
+    audioContext = new AudioContextConstructor();
+  } catch (error) {
+    console.error("Could not initialize the rocket launch sound:", error);
+    return;
+  }
+
+  const startSound = () => {
+    try {
+      const startTime = audioContext.currentTime;
+      const duration = 0.75;
+      const noiseBuffer = audioContext.createBuffer(
+        1,
+        Math.ceil(audioContext.sampleRate * duration),
+        audioContext.sampleRate
+      );
+      const noiseSamples = noiseBuffer.getChannelData(0);
+
+      for (let index = 0; index < noiseSamples.length; index += 1) {
+        noiseSamples[index] = Math.random() * 2 - 1;
+      }
+
+      const noiseSource = audioContext.createBufferSource();
+      const noiseFilter = audioContext.createBiquadFilter();
+      const noiseGain = audioContext.createGain();
+      noiseSource.buffer = noiseBuffer;
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.setValueAtTime(260, startTime);
+      noiseFilter.frequency.exponentialRampToValueAtTime(
+        1800,
+        startTime + duration
+      );
+      noiseFilter.Q.setValueAtTime(0.7, startTime);
+      noiseGain.gain.setValueAtTime(0.0001, startTime);
+      noiseGain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.08);
+      noiseGain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        startTime + duration
+      );
+      noiseSource.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(audioContext.destination);
+
+      const engine = audioContext.createOscillator();
+      const engineFilter = audioContext.createBiquadFilter();
+      const engineGain = audioContext.createGain();
+      engine.type = "sawtooth";
+      engine.frequency.setValueAtTime(150, startTime);
+      engine.frequency.exponentialRampToValueAtTime(
+        55,
+        startTime + duration
+      );
+      engineFilter.type = "lowpass";
+      engineFilter.frequency.setValueAtTime(500, startTime);
+      engineFilter.frequency.exponentialRampToValueAtTime(
+        140,
+        startTime + duration
+      );
+      engineGain.gain.setValueAtTime(0.0001, startTime);
+      engineGain.gain.exponentialRampToValueAtTime(0.025, startTime + 0.08);
+      engineGain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        startTime + duration
+      );
+      engine.connect(engineFilter);
+      engineFilter.connect(engineGain);
+      engineGain.connect(audioContext.destination);
+
+      noiseSource.onended = () => {
+        audioContext.close().catch((error) => {
+          console.error("Could not close the rocket sound audio context:", error);
+        });
+      };
+      noiseSource.start(startTime);
+      noiseSource.stop(startTime + duration);
+      engine.start(startTime);
+      engine.stop(startTime + duration);
+    } catch (error) {
+      console.error("Rocket launch sound playback failed:", error);
+      audioContext.close().catch((closeError) => {
+        console.error(
+          "Could not close the rocket sound audio context:",
+          closeError
+        );
+      });
+    }
+  };
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().then(startSound).catch((error) => {
+      console.error("Could not resume rocket launch audio:", error);
+      audioContext.close().catch((closeError) => {
+        console.error(
+          "Could not close the rocket sound audio context:",
+          closeError
+        );
+      });
+    });
+  } else {
+    startSound();
+  }
+}
+
 function RobotIcon() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -150,6 +317,7 @@ function GlobalAIChatbot() {
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [rocketFlightStyle, setRocketFlightStyle] = useState(null);
   const launchTimerRef = useRef(null);
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -182,7 +350,7 @@ function GlobalAIChatbot() {
     }
   }, [isOpen, isSending, messages]);
 
-  const toggleAssistant = () => {
+  const toggleAssistant = (event) => {
     if (isOpen) {
       setIsOpen(false);
       return;
@@ -192,6 +360,10 @@ function GlobalAIChatbot() {
       return;
     }
 
+    setRocketFlightStyle(
+      createRocketFlightStyle(event.currentTarget.getBoundingClientRect())
+    );
+    playRocketLaunchSound();
     setIsLaunching(true);
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -202,7 +374,7 @@ function GlobalAIChatbot() {
         setIsLaunching(false);
         setIsOpen(true);
       },
-      reducedMotion ? 0 : 850
+      reducedMotion ? 0 : 1500
     );
   };
 
@@ -377,7 +549,11 @@ function GlobalAIChatbot() {
       ) : (
         <>
           {isLaunching && (
-            <span className="ai-assistant-rocket" aria-hidden="true">
+            <span
+              className="ai-assistant-rocket"
+              style={rocketFlightStyle}
+              aria-hidden="true"
+            >
               🚀
             </span>
           )}

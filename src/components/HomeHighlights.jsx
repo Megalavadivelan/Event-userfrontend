@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Memories from "./Memories.jsx";
@@ -9,6 +9,7 @@ const EVENTS_API =
 
 function HomeHighlights() {
   const navigate = useNavigate();
+  const organizersHeadingRef = useRef(null);
 
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -16,6 +17,30 @@ function HomeHighlights() {
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [commentsError, setCommentsError] = useState("");
   const [commentsRetry, setCommentsRetry] = useState(0);
+  const [organizersHeadingVisible, setOrganizersHeadingVisible] =
+    useState(
+      () =>
+        typeof window !== "undefined" &&
+        !("IntersectionObserver" in window)
+    );
+
+  useEffect(() => {
+    const heading = organizersHeadingRef.current;
+
+    if (!heading) {
+      return undefined;
+    }
+
+    if (!("IntersectionObserver" in window)) return undefined;
+
+    const observer = new window.IntersectionObserver(
+      ([entry]) => setOrganizersHeadingVisible(entry.isIntersecting),
+      { threshold: 0.5 }
+    );
+
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
 
   /* =====================================================
      FETCH EVENTS
@@ -139,7 +164,13 @@ function HomeHighlights() {
       <article
         className="organizer-card"
         key={comment._id || comment.id || `${name}-${index}`}
+        style={{ "--card-heart-delay": `${(index % 5) * 0.08}s` }}
       >
+        <span className="organizer-card-hearts" aria-hidden="true">
+          <span className="organizer-card-heart card-heart-one">♥</span>
+          <span className="organizer-card-heart card-heart-two">♥</span>
+          <span className="organizer-card-heart card-heart-three">♥</span>
+        </span>
         <div className="quote-icon" aria-hidden="true">
           “
         </div>
@@ -410,21 +441,41 @@ function HomeHighlights() {
       <Memories />
 
       {/* =================================================
-          HAPPY ORGANIZERS
+          HAPPY CUSTOMERS
       ================================================= */}
 
-      <div className="organizers-section">
+      <div
+        className={`organizers-section ${
+          organizersHeadingVisible ? "hearts-active" : ""
+        }`}
+      >
 
-        <div className="organizers-heading">
+        <div className="organizers-heading" ref={organizersHeadingRef}>
 
           <span className="section-small-title">
             ✦ OUR COMMUNITY
           </span>
 
-          <h2>
-            Happy{" "}
-            <span>Organizers</span>
-          </h2>
+          <div
+            className={`organizers-title-wrap ${
+              organizersHeadingVisible ? "is-visible" : ""
+            }`}
+          >
+            <h2>
+              Happy{" "}
+              <span>Customers</span>
+            </h2>
+            <span className="organizer-heart-burst" aria-hidden="true">
+              <span className="organizer-heart heart-one">♥</span>
+              <span className="organizer-heart heart-two">♥</span>
+              <span className="organizer-heart heart-three">♥</span>
+              <span className="organizer-heart heart-four">♥</span>
+              <span className="organizer-heart heart-five">♥</span>
+              <span className="organizer-heart heart-six">♥</span>
+              <span className="organizer-heart heart-seven">♥</span>
+              <span className="organizer-heart heart-eight">♥</span>
+            </span>
+          </div>
 
           <p>
             Hear from the users and organizers who make our community special.

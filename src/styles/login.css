@@ -475,24 +475,8 @@ body,
   bottom: 0;
   width: 90px;
   height: 90px;
-  animation: rocketFlight 3s cubic-bezier(0.35, 0, 0.75, 0.45) both;
-}
-
-.login-rocket-flight-reverse {
-  right: 0;
-  left: auto;
-  animation-name: rocketFlightReverse;
-}
-
-.login-rocket-flight-reverse .login-rocket {
-  transform: scaleX(-1);
-}
-
-.login-rocket-flight-reverse .login-rocket-trail {
-  right: -112px;
-  left: auto;
-  transform: rotate(45deg);
-  transform-origin: left center;
+  animation: rocketFlightRandom 2.8s cubic-bezier(0.35, 0, 0.75, 0.45)
+    var(--rocket-delay, 0ms) both;
 }
 
 .login-rocket {
@@ -501,39 +485,36 @@ body,
   display: grid;
   place-items: center;
   font-size: 72px;
+  transform: rotate(var(--rocket-rotation, 0deg));
   filter: drop-shadow(0 0 18px rgba(255, 178, 76, 0.7));
 }
 
 .login-rocket-trail {
   position: absolute;
-  top: 49px;
-  left: -112px;
+  top: 50%;
+  left: 50%;
   width: 145px;
   height: 9px;
   border-radius: 50%;
   background: linear-gradient(90deg, transparent, #fb7185 40%, #ffd166);
   filter: blur(4px);
-  transform: rotate(-45deg);
+  transform:
+    translate(-100%, -50%)
+    rotate(calc(var(--rocket-rotation, 0deg) - 45deg));
   transform-origin: right center;
 }
 
-@keyframes rocketFlight {
+@keyframes rocketFlightRandom {
   from {
-    transform: translate(-12vw, 14vh) scale(0.65);
+    transform:
+      translate(var(--rocket-start-x), var(--rocket-start-y))
+      scale(0.65);
   }
 
   to {
-    transform: translate(115vw, -115vh) scale(1.15);
-  }
-}
-
-@keyframes rocketFlightReverse {
-  from {
-    transform: translate(12vw, 14vh) scale(0.65);
-  }
-
-  to {
-    transform: translate(-115vw, -115vh) scale(1.15);
+    transform:
+      translate(var(--rocket-end-x), var(--rocket-end-y))
+      scale(1.15);
   }
 }
 
