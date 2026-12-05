@@ -132,8 +132,6 @@ function Login() {
         }
       );
 
-      console.log("Login Response:", response.data);
-
       if (response.data.success) {
         setErrors({
           email: "",
@@ -221,8 +219,6 @@ function Login() {
           credential: credential,
         }
       );
-
-      console.log("Google Login Response:", response.data);
 
       if (response.data.success && response.data.token) {
         localStorage.removeItem("token");

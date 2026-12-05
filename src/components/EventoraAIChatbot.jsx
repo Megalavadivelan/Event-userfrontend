@@ -131,6 +131,17 @@ function EventoraAIChatbot() {
   }, [isOpen]);
 
   useEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 100)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > 100 ? "auto" : "hidden";
+  }, [input, isOpen]);
+
+  useEffect(() => {
     if (isOpen) {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
