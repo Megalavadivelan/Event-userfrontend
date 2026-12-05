@@ -15,15 +15,18 @@
   --chat-accent: var(--theme-accent, #9457d6);
   --chat-accent-light: var(--theme-accent-light, #c99bea);
   --chat-accent-dark: var(--theme-accent-dark, #542b83);
-  --chat-accent-hover: var(--theme-accent-hover, #a76be8);
   --chat-accent-bright: var(--theme-accent-bright, #e2c6ff);
   --chat-accent-rgb: var(--theme-accent-rgb, 148, 87, 214);
   --chat-accent-light-rgb: var(--theme-accent-light-rgb, 201, 155, 234);
   --chat-header-bg: linear-gradient(
     125deg,
-    var(--chat-accent-dark),
+    rgba(0, 0, 0, 0.28),
+    rgba(0, 0, 0, 0.28)
+  ), linear-gradient(
+    125deg,
     var(--chat-accent),
-    var(--chat-accent-light)
+    var(--chat-accent-dark),
+    var(--chat-accent)
   );
 }
 
@@ -40,11 +43,9 @@
   place-items: center;
   border: 1px solid rgba(var(--chat-accent-light-rgb), 0.75);
   border-radius: 50%;
-  background: linear-gradient(
-    140deg,
-    var(--chat-accent),
-    var(--chat-accent-dark)
-  );
+  background:
+    linear-gradient(140deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)),
+    linear-gradient(140deg, var(--chat-accent), var(--chat-accent-dark));
   color: #fff;
   box-shadow:
     0 12px 30px rgba(0, 0, 0, 0.38),
@@ -250,11 +251,7 @@
 .ai-chat-message-user .ai-message-bubble {
   border-color: transparent;
   border-radius: 14px 14px 5px 14px;
-  background: linear-gradient(
-    135deg,
-    var(--chat-accent),
-    var(--chat-accent-dark)
-  );
+  background: var(--chat-accent-dark);
   color: #fff;
 }
 
@@ -458,18 +455,18 @@
   place-items: center;
   border: 0;
   border-radius: 11px;
-  background: var(--chat-accent);
+  background: var(--chat-accent-dark);
   color: #fff;
   cursor: pointer;
   transition:
-    background 0.2s ease,
+    filter 0.2s ease,
     transform 0.2s ease,
     opacity 0.2s ease;
 }
 
 .ai-assistant-send:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: var(--chat-accent-hover);
+  filter: brightness(1.12);
 }
 
 .ai-assistant-send:disabled {
