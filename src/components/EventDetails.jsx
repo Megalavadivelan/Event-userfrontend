@@ -80,12 +80,7 @@ const EventDetails = () => {
         }
 
         setEvent(selectedEvent);
-      } catch (error) {
-        console.error(
-          "Failed to fetch event:",
-          error
-        );
-
+      } catch {
         setError(
           "Unable to load event details."
         );

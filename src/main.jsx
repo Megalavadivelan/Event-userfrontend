@@ -5,6 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App.jsx";
 import "./styles/Theme.css";
+import { installHttpDiagnostics } from "./services/httpDiagnostics.js";
+
+installHttpDiagnostics();
 
 const savedTheme = localStorage.getItem("theme");
 document.documentElement.dataset.theme =

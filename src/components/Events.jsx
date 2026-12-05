@@ -71,11 +71,6 @@ const Events = () => {
 
       const response = await axios.get(EVENTS_API);
 
-      console.log(
-        "EVENT API RESPONSE:",
-        JSON.stringify(response.data, null, 2)
-      );
-
       let eventData = [];
 
       if (Array.isArray(response.data)) {
@@ -86,12 +81,8 @@ const Events = () => {
         eventData = response.data.events;
       }
 
-      console.log("EVENT DATA:", eventData);
-
       setEvents(eventData);
-    } catch (err) {
-      console.error("Failed to fetch events:", err);
-
+    } catch {
       setError(
         "Unable to load events. Please try again."
       );

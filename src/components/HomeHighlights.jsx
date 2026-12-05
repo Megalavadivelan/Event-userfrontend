@@ -51,11 +51,6 @@ function HomeHighlights() {
       try {
         const response = await axios.get(EVENTS_API);
 
-        console.log(
-          "HOME EVENTS RESPONSE:",
-          response.data
-        );
-
         let eventData = [];
 
         if (Array.isArray(response.data)) {
@@ -69,12 +64,7 @@ function HomeHighlights() {
         }
 
         setEvents(eventData.slice(0, 4));
-      } catch (error) {
-        console.error(
-          "Failed to fetch events:",
-          error
-        );
-
+      } catch {
         setEvents([]);
       } finally {
         setEventsLoading(false);

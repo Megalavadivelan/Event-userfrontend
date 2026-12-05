@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import "../styles/EventoraAIChatbot.css";
+import {
+  logHttpFailure,
+  sanitizeResponseMessage,
+} from "../services/httpDiagnostics.js";
 
 const USER_API_BASE_URL = (
   import.meta.env.VITE_USER_API_URL ||
@@ -180,11 +184,27 @@ function EventoraAIChatbot() {
           (item.role === "user" || item.role === "assistant")
       )
       .slice(-10)
-      .map(({ role, content }) => ({ role, content }));
+      .map(({ role, content, events }) => {
+        const eventIds =
+          role === "assistant"
+            ? events
+                .slice(0, 2)
+                .map((item) => String(item?._id || ""))
+                .filter(Boolean)
+            : [];
+        return {
+          role,
+          content,
+          ...(eventIds.length ? { eventIds } : {}),
+        };
+      });
 
     setMessages((currentMessages) => [...currentMessages, userMessage]);
     setError("");
     setIsSending(true);
+
+    let responseStatus = null;
+    let responseMessage = "Network request failed";
 
     try {
       const response = await fetch(CHATBOT_API_URL, {
@@ -200,12 +220,26 @@ function EventoraAIChatbot() {
             Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         }),
       });
-      const responseData = await response.json();
+      responseStatus = response.status;
+      let responseData;
+
+      try {
+        responseData = await response.json();
+      } catch {
+        responseData = null;
+        responseMessage =
+          response.statusText || "The response body was not valid JSON.";
+      }
 
       if (!response.ok) {
-        throw new Error(
-          responseData?.message || "The event assistant is unavailable."
-        );
+        responseMessage =
+          responseData?.message ||
+          response.statusText ||
+          "The event assistant is unavailable.";
+        const requestError = new Error(responseMessage);
+        requestError.status = response.status;
+        requestError.responseMessage = responseMessage;
+        throw requestError;
       }
 
       if (
@@ -213,9 +247,14 @@ function EventoraAIChatbot() {
         typeof responseData.answer !== "string" ||
         !Array.isArray(responseData.events)
       ) {
-        throw new Error("The event assistant returned an invalid response.");
+        responseMessage = "The event assistant returned an invalid response.";
+        const requestError = new Error(responseMessage);
+        requestError.status = response.status;
+        requestError.responseMessage = responseMessage;
+        throw requestError;
       }
 
+      responseMessage = "Chatbot response received.";
       setMessages((currentMessages) => [
         ...currentMessages,
         {
@@ -229,7 +268,14 @@ function EventoraAIChatbot() {
       ]);
       setInput("");
     } catch (requestError) {
-      console.error("Eventora User chatbot request failed:", requestError);
+      logHttpFailure({
+        method: "POST",
+        url: CHATBOT_API_URL,
+        status: requestError.status ?? responseStatus,
+        responseMessage:
+          requestError.responseMessage ||
+          sanitizeResponseMessage(requestError.message, responseMessage),
+      });
       setMessages((currentMessages) =>
         currentMessages.filter((item) => item.id !== userMessage.id)
       );
