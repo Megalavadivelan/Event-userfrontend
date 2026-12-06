@@ -1,10 +1,21 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { getAllEvents } from "../services/eventApi.js";
+import {
+  getMillisecondsUntilNextKolkataMidnight,
+  getUpcomingEvents,
+} from "../utils/upcomingEvents.js";
 import "../styles/Events.css";
 
-const EVENTS_API =
-  "https://api-admin-rouge.vercel.app/events/getevents";
+const DEFAULT_CATEGORIES = [
+  "Music",
+  "Technology",
+  "Sports",
+  "Workshop",
+  "Conference",
+  "Cultural",
+  "Business",
+];
 
 const Events = () => {
   const navigate = useNavigate();
@@ -14,6 +25,10 @@ const Events = () => {
   // ===================================================
 
   const [events, setEvents] = useState([]);
+  const [eventRefresh, setEventRefresh] = useState(0);
+  const [eventDateCheckTime, setEventDateCheckTime] = useState(
+    () => new Date()
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -50,61 +65,90 @@ const Events = () => {
   // CATEGORIES
   // ===================================================
 
-  const defaultCategories = [
-    "Music",
-    "Technology",
-    "Sports",
-    "Workshop",
-    "Conference",
-    "Cultural",
-    "Business",
-  ];
-
   // ===================================================
   // FETCH EVENTS
   // ===================================================
 
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      setError("");
+  useEffect(() => {
+    const controller = new AbortController();
 
-      const response = await axios.get(EVENTS_API);
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-      let eventData = [];
+        const response = await getAllEvents({ signal: controller.signal });
+        const eventData = Array.isArray(response)
+          ? response
+          : Array.isArray(response?.data)
+            ? response.data
+            : Array.isArray(response?.events)
+              ? response.events
+              : null;
 
-      if (Array.isArray(response.data)) {
-        eventData = response.data;
-      } else if (Array.isArray(response.data.data)) {
-        eventData = response.data.data;
-      } else if (Array.isArray(response.data.events)) {
-        eventData = response.data.events;
+        if (!eventData) {
+          throw new Error("The events service returned an invalid response.");
+        }
+
+        setEvents(eventData);
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.error("Failed to fetch events:", error);
+        setError("Unable to load events. Please try again.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
+    };
 
-      setEvents(eventData);
-    } catch {
-      setError(
-        "Unable to load events. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ===================================================
-  // FETCH WHEN PAGE LOADS
-  // ===================================================
+    fetchEvents();
+    return () => controller.abort();
+  }, [eventRefresh]);
 
   useEffect(() => {
-    fetchEvents();
+    let midnightTimeout;
+    const refreshEventDate = () => setEventDateCheckTime(new Date());
+    const updateAtMidnight = () => {
+      refreshEventDate();
+      midnightTimeout = window.setTimeout(
+        updateAtMidnight,
+        getMillisecondsUntilNextKolkataMidnight()
+      );
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        refreshEventDate();
+      }
+    };
+
+    midnightTimeout = window.setTimeout(
+      updateAtMidnight,
+      getMillisecondsUntilNextKolkataMidnight()
+    );
+    window.addEventListener("focus", refreshEventDate);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.clearTimeout(midnightTimeout);
+      window.removeEventListener("focus", refreshEventDate);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
+
+  const activeEvents = useMemo(
+    () => getUpcomingEvents(events, eventDateCheckTime),
+    [events, eventDateCheckTime]
+  );
 
   // ===================================================
   // GET UNIQUE CATEGORIES FROM API
   // ===================================================
 
   const categories = useMemo(() => {
-    const apiCategories = events
+    const apiCategories = activeEvents
       .map(
         (event) =>
           event.category ||
@@ -115,18 +159,18 @@ const Events = () => {
 
     return [
       ...new Set([
-        ...defaultCategories,
+        ...DEFAULT_CATEGORIES,
         ...apiCategories,
       ]),
     ];
-  }, [events]);
+  }, [activeEvents]);
 
   // ===================================================
   // GET UNIQUE LOCATIONS FROM API
   // ===================================================
 
   const locations = useMemo(() => {
-    const apiLocations = events
+    const apiLocations = activeEvents
       .map(
         (event) =>
           event.location ||
@@ -137,7 +181,7 @@ const Events = () => {
       .filter(Boolean);
 
     return [...new Set(apiLocations)];
-  }, [events]);
+  }, [activeEvents]);
 
   // ===================================================
   // OPEN FILTER
@@ -215,7 +259,7 @@ const Events = () => {
   // ===================================================
 
   const filteredEvents = useMemo(() => {
-    let result = [...events];
+    let result = [...activeEvents];
 
     // -------------------------------------------------
     // SEARCH
@@ -336,7 +380,7 @@ const Events = () => {
 
     return result;
   }, [
-    events,
+    activeEvents,
     search,
     selectedCategory,
     selectedLocation,
@@ -607,7 +651,7 @@ const Events = () => {
             </p>
 
             <button
-              onClick={fetchEvents}
+              onClick={() => setEventRefresh((refresh) => refresh + 1)}
             >
               Try Again
             </button>

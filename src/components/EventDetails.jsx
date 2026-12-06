@@ -1,19 +1,14 @@
-import React, {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   useNavigate,
   useParams,
 } from "react-router-dom";
 
-import axios from "axios";
+import { getAllEvents } from "../services/eventApi.js";
+import { getUpcomingEvents } from "../utils/upcomingEvents.js";
 
 import "../styles/EventDetails.css";
-
-const EVENTS_API =
-  "https://api-admin-rouge.vercel.app/events/getevents";
 
 const EventDetails = () => {
   const { id } = useParams();
@@ -34,37 +29,27 @@ const EventDetails = () => {
   // =====================================================
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchEvent = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response =
-          await axios.get(EVENTS_API);
+        const response = await getAllEvents({ signal: controller.signal });
 
         let events = [];
 
-        if (
-          Array.isArray(response.data)
-        ) {
+        if (Array.isArray(response)) {
+          events = response;
+        } else if (Array.isArray(response?.data)) {
           events = response.data;
-        } else if (
-          Array.isArray(
-            response.data?.data
-          )
-        ) {
-          events = response.data.data;
-        } else if (
-          Array.isArray(
-            response.data?.events
-          )
-        ) {
-          events =
-            response.data.events;
+        } else if (Array.isArray(response?.events)) {
+          events = response.events;
         }
 
         const selectedEvent =
-          events.find(
+          getUpcomingEvents(events).find(
             (item) =>
               String(
                 item._id || item.id
@@ -81,15 +66,22 @@ const EventDetails = () => {
 
         setEvent(selectedEvent);
       } catch {
+        if (controller.signal.aborted) {
+          return;
+        }
         setError(
           "Unable to load event details."
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchEvent();
+
+    return () => controller.abort();
   }, [id]);
 
   // =====================================================
@@ -209,9 +201,6 @@ const EventDetails = () => {
   // =====================================================
   // EVENT DATA
   // =====================================================
-
-  const eventId =
-    event._id || event.id;
 
   const imageUrl =
     getImageUrl();

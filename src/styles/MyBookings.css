@@ -1001,6 +1001,219 @@
   letter-spacing: 1px;
 }
 
+.booking-cancellation-actions {
+  margin-top: 24px;
+}
+
+.booking-cancellation-status {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 17px;
+  border: 1px solid rgba(123, 80, 175, 0.42);
+  border-radius: 13px;
+  background: rgba(91, 48, 137, 0.16);
+}
+
+.booking-cancellation-status strong {
+  color: #dfc3ff;
+  font-size: 15px;
+}
+
+.booking-cancellation-status span {
+  color: #c1b2d0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cancel-booking-btn,
+.cancel-confirmation-approve,
+.cancel-confirmation-reject {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 17px;
+  border: 1px solid rgba(171, 113, 231, 0.56);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.cancel-booking-btn,
+.cancel-confirmation-approve {
+  background: linear-gradient(135deg, #7136a7, #54247f);
+  color: #fff;
+  box-shadow: 0 7px 20px rgba(109, 49, 166, 0.22);
+}
+
+.cancel-booking-btn:hover,
+.cancel-confirmation-approve:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #c49aef;
+  background: linear-gradient(135deg, #8245ba, #653493);
+}
+
+.cancel-confirmation-reject {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.055);
+  color: #e7e1ed;
+}
+
+.cancel-confirmation-reject:hover:not(:disabled) {
+  border-color: rgba(190, 145, 231, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.cancel-booking-btn:focus-visible,
+.cancel-confirmation-approve:focus-visible,
+.cancel-confirmation-reject:focus-visible {
+  outline: 2px solid #d5b3fa;
+  outline-offset: 3px;
+}
+
+.booking-cancellation-error {
+  margin: 0 0 12px;
+  color: #ff9aab;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cancel-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(5, 3, 9, 0.78);
+  backdrop-filter: blur(9px);
+}
+
+.cancel-confirmation-modal {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  margin: auto 0;
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid rgba(175, 111, 235, 0.42);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      rgba(119, 62, 172, 0.2),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #1d1427, #0d0b11);
+  color: #f7f2fc;
+  text-align: center;
+  box-shadow:
+    0 26px 80px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(118, 52, 179, 0.2);
+  animation: modalAppear 180ms ease-out;
+  overscroll-behavior: contain;
+}
+
+.cancel-confirmation-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 15px;
+  place-items: center;
+  border: 1px solid rgba(196, 146, 242, 0.4);
+  border-radius: 15px;
+  background: rgba(126, 69, 177, 0.2);
+  color: #d7b4ff;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.cancel-confirmation-eyebrow {
+  margin: 0 0 8px;
+  color: #b995db;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.cancel-confirmation-modal h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 23px;
+  line-height: 1.25;
+}
+
+.cancel-confirmation-deadline {
+  margin: 17px 0 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(169, 117, 216, 0.2);
+  border-radius: 10px;
+  background: rgba(115, 69, 153, 0.13);
+  color: #d5bee9;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.cancel-confirmation-message {
+  margin: 16px 0 0;
+  color: #c8c0d0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cancel-confirmation-error {
+  margin: 14px 0 0;
+  color: #ff9aab;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cancel-confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 24px;
+}
+
+.cancel-confirmation-actions button {
+  min-width: 118px;
+}
+
+.cancel-confirmation-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.cancel-confirmation-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: cancellationSpin 700ms linear infinite;
+}
+
+.booking-cancellation-actions :is(button):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+@keyframes cancellationSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* =====================================================
    TABLET
 ===================================================== */
@@ -1079,6 +1292,19 @@
     max-height: 92vh;
     padding: 23px 17px;
     border-radius: 18px;
+  }
+
+  .cancel-confirmation-modal {
+    padding: 25px 20px;
+  }
+
+  .cancel-confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-confirmation-actions button {
+    width: 100%;
+    min-width: 0;
   }
 
   .modal-header h2 {

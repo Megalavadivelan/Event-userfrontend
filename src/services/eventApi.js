@@ -1,4 +1,4 @@
-const USER_API_BASE_URL = (
+export const USER_API_BASE_URL = (
   import.meta.env.VITE_USER_API_URL ||
   "https://event-userbackend.vercel.app"
 ).replace(/\/+$/, "");
