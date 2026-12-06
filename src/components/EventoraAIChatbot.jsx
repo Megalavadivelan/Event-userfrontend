@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import "../styles/EventoraAIChatbot.css";
+import {
+  logHttpFailure,
+  sanitizeResponseMessage,
+} from "../services/httpDiagnostics.js";
 
 const USER_API_BASE_URL = (
   import.meta.env.VITE_USER_API_URL ||
   "https://event-userbackend.vercel.app"
 ).replace(/\/+$/, "");
 const CHATBOT_API_URL = `${USER_API_BASE_URL}/chatbot/ask`;
+const BOOKING_CANCEL_API_URL = `${USER_API_BASE_URL}/booking/cancel`;
 const MAX_MESSAGE_LENGTH = 1000;
 
 const initialMessage = {
@@ -180,11 +185,37 @@ function EventoraAIChatbot() {
           (item.role === "user" || item.role === "assistant")
       )
       .slice(-10)
-      .map(({ role, content }) => ({ role, content }));
+      .map(({ role, content, events }) => {
+        const eventIds =
+          role === "assistant"
+            ? events
+                .slice(0, 2)
+                .map((item) => String(item?._id || ""))
+                .filter(Boolean)
+            : [];
+        const bookingIds =
+          role === "assistant"
+            ? events
+                .slice(0, 2)
+                .map((item) => String(item?.bookingId || ""))
+                .filter(Boolean)
+            : [];
+        return {
+          role,
+          content,
+          ...(eventIds.length ? { eventIds } : {}),
+          ...(bookingIds.length ? { bookingIds } : {}),
+        };
+      });
 
     setMessages((currentMessages) => [...currentMessages, userMessage]);
     setError("");
     setIsSending(true);
+
+    let responseStatus = null;
+    let responseMessage = "Network request failed";
+    const timeZone =
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
     try {
       const response = await fetch(CHATBOT_API_URL, {
@@ -196,16 +227,29 @@ function EventoraAIChatbot() {
         body: JSON.stringify({
           message,
           history,
-          timeZone:
-            Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          timeZone,
         }),
       });
-      const responseData = await response.json();
+      responseStatus = response.status;
+      let responseData;
+
+      try {
+        responseData = await response.json();
+      } catch {
+        responseData = null;
+        responseMessage =
+          response.statusText || "The response body was not valid JSON.";
+      }
 
       if (!response.ok) {
-        throw new Error(
-          responseData?.message || "The event assistant is unavailable."
-        );
+        responseMessage =
+          responseData?.message ||
+          response.statusText ||
+          "The event assistant is unavailable.";
+        const requestError = new Error(responseMessage);
+        requestError.status = response.status;
+        requestError.responseMessage = responseMessage;
+        throw requestError;
       }
 
       if (
@@ -213,7 +257,83 @@ function EventoraAIChatbot() {
         typeof responseData.answer !== "string" ||
         !Array.isArray(responseData.events)
       ) {
-        throw new Error("The event assistant returned an invalid response.");
+        responseMessage = "The event assistant returned an invalid response.";
+        const requestError = new Error(responseMessage);
+        requestError.status = response.status;
+        requestError.responseMessage = responseMessage;
+        throw requestError;
+      }
+
+      responseMessage = "Chatbot response received.";
+      let assistantAnswer = responseData.answer;
+      let assistantEvents = responseData.events.filter(
+        (item) => item && typeof item === "object"
+      );
+      const cancellation = assistantEvents.find(
+        (item) =>
+          item.cancellationAction === "cancel" &&
+          typeof item.bookingId === "string"
+      );
+
+      if (cancellation) {
+        let cancellationStatus = null;
+        let cancellationMessage = "Network request failed";
+        try {
+          const cancellationResponse = await fetch(
+            `${BOOKING_CANCEL_API_URL}/${encodeURIComponent(
+              cancellation.bookingId
+            )}`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ timeZone }),
+            }
+          );
+          cancellationStatus = cancellationResponse.status;
+          let cancellationData;
+          try {
+            cancellationData = await cancellationResponse.json();
+          } catch {
+            cancellationData = null;
+            cancellationMessage =
+              cancellationResponse.statusText ||
+              "The response body was not valid JSON.";
+          }
+
+          if (!cancellationResponse.ok || !cancellationData?.success) {
+            cancellationMessage =
+              cancellationData?.message ||
+              cancellationResponse.statusText ||
+              "The cancellation could not be completed.";
+            const cancellationError = new Error(cancellationMessage);
+            cancellationError.status = cancellationResponse.status;
+            cancellationError.responseMessage = cancellationMessage;
+            throw cancellationError;
+          }
+
+          assistantAnswer = `Your booking for ${cancellation.name} has been cancelled. Eventora does not currently list or process a refund policy, so please contact the Eventora team if you have refund questions. Thank you for choosing Eventora!`;
+        } catch (cancellationError) {
+          logHttpFailure({
+            method: "PATCH",
+            url: `${BOOKING_CANCEL_API_URL}/${encodeURIComponent(
+              cancellation.bookingId
+            )}`,
+            status: cancellationError.status ?? cancellationStatus,
+            responseMessage:
+              cancellationError.responseMessage ||
+              sanitizeResponseMessage(
+                cancellationError.message,
+                cancellationMessage
+              ),
+          });
+          assistantAnswer = cancellationError.status
+            ? `I couldn't complete the cancellation. ${cancellationError.responseMessage || "The booking was not confirmed as cancelled."} Please check My Bookings for the current status.`
+            : "I couldn't verify whether the cancellation completed because the request failed. Please check My Bookings before trying again.";
+        }
+        assistantEvents = [];
       }
 
       setMessages((currentMessages) => [
@@ -221,15 +341,20 @@ function EventoraAIChatbot() {
         {
           id: `assistant-${messageIdRef.current++}`,
           role: "assistant",
-          content: responseData.answer,
-          events: responseData.events.filter(
-            (item) => item && typeof item === "object"
-          ),
+          content: assistantAnswer,
+          events: assistantEvents,
         },
       ]);
       setInput("");
     } catch (requestError) {
-      console.error("Eventora User chatbot request failed:", requestError);
+      logHttpFailure({
+        method: "POST",
+        url: CHATBOT_API_URL,
+        status: requestError.status ?? responseStatus,
+        responseMessage:
+          requestError.responseMessage ||
+          sanitizeResponseMessage(requestError.message, responseMessage),
+      });
       setMessages((currentMessages) =>
         currentMessages.filter((item) => item.id !== userMessage.id)
       );

@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Memories from "./Memories.jsx";
+import TicketAvailability from "./TicketAvailability.jsx";
+import { getAllEvents } from "../services/eventApi.js";
+import {
+  formatEventDateInKolkata,
+  getMillisecondsUntilNextKolkataMidnight,
+  getUpcomingEvents,
+} from "../utils/upcomingEvents.js";
+import { formatEventPrice } from "../utils/eventPrice.js";
 import "../styles/HomeHighlights.css";
-
-const EVENTS_API =
-  "https://api-admin-rouge.vercel.app/events/getevents";
 
 function HomeHighlights() {
   const navigate = useNavigate();
@@ -13,6 +18,8 @@ function HomeHighlights() {
 
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState("");
+  const [eventsRefresh, setEventsRefresh] = useState(0);
   const [comments, setComments] = useState([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [commentsError, setCommentsError] = useState("");
@@ -47,42 +54,78 @@ function HomeHighlights() {
   ===================================================== */
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchEvents = async () => {
+      setEventsLoading(true);
+      setEventsError("");
+      setEvents([]);
+
       try {
-        const response = await axios.get(EVENTS_API);
+        const responseData = await getAllEvents({
+          signal: controller.signal,
+        });
+        const eventData = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.data)
+            ? responseData.data
+            : Array.isArray(responseData?.events)
+              ? responseData.events
+              : null;
 
-        console.log(
-          "HOME EVENTS RESPONSE:",
-          response.data
-        );
-
-        let eventData = [];
-
-        if (Array.isArray(response.data)) {
-          eventData = response.data;
-        } else if (Array.isArray(response.data.data)) {
-          eventData = response.data.data;
-        } else if (
-          Array.isArray(response.data.events)
-        ) {
-          eventData = response.data.events;
+        if (!eventData) {
+          throw new Error("The events service returned an invalid response.");
         }
 
-        setEvents(eventData.slice(0, 4));
+        setEvents(getUpcomingEvents(eventData).slice(0, 4));
       } catch (error) {
-        console.error(
-          "Failed to fetch events:",
-          error
-        );
+        if (controller.signal.aborted) {
+          return;
+        }
 
+        console.error("Failed to fetch upcoming events:", error);
         setEvents([]);
+        setEventsError("Upcoming events could not be loaded.");
       } finally {
-        setEventsLoading(false);
+        if (!controller.signal.aborted) {
+          setEventsLoading(false);
+        }
       }
     };
 
     fetchEvents();
+
+    return () => controller.abort();
+  }, [eventsRefresh]);
+
+  useEffect(() => {
+    const refreshEvents = () => {
+      setEventsRefresh((currentRefresh) => currentRefresh + 1);
+    };
+    const refreshVisiblePage = () => {
+      if (document.visibilityState === "visible") {
+        refreshEvents();
+      }
+    };
+
+    window.addEventListener("focus", refreshEvents);
+    window.addEventListener("events-updated", refreshEvents);
+    document.addEventListener("visibilitychange", refreshVisiblePage);
+
+    return () => {
+      window.removeEventListener("focus", refreshEvents);
+      window.removeEventListener("events-updated", refreshEvents);
+      document.removeEventListener("visibilitychange", refreshVisiblePage);
+    };
   }, []);
+
+  useEffect(() => {
+    const midnightTimeout = window.setTimeout(() => {
+      setEvents((currentEvents) => getUpcomingEvents(currentEvents));
+    }, getMillisecondsUntilNextKolkataMidnight());
+
+    return () => window.clearTimeout(midnightTimeout);
+  }, [events]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -240,20 +283,7 @@ function HomeHighlights() {
   ===================================================== */
 
   const formatDate = (date) => {
-    if (!date) return "Date unavailable";
-
-    try {
-      return new Date(date).toLocaleDateString(
-        "en-IN",
-        {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }
-      );
-    } catch {
-      return date;
-    }
+    return formatEventDateInKolkata(date);
   };
 
   /* =====================================================
@@ -326,6 +356,19 @@ function HomeHighlights() {
                 ></div>
               ))}
             </>
+          ) : eventsError ? (
+            <div className="empty-highlight" role="alert">
+              <p>{eventsError}</p>
+              <button
+                type="button"
+                className="comments-retry-btn"
+                onClick={() =>
+                  setEventsRefresh((currentRefresh) => currentRefresh + 1)
+                }
+              >
+                Try again
+              </button>
+            </div>
           ) : events.length > 0 ? (
             events.map((event, index) => {
 
@@ -337,11 +380,6 @@ function HomeHighlights() {
                 event.eventName ||
                 event.title ||
                 "Untitled Event";
-
-              const eventPrice =
-                event.ticketPrice ??
-                event.price ??
-                event.amount;
 
               return (
                 <div
@@ -401,14 +439,12 @@ function HomeHighlights() {
 
                     </div>
 
+                    <TicketAvailability event={event} />
+
                     <div className="home-event-bottom">
 
                       <strong>
-                        {eventPrice !==
-                          undefined &&
-                        eventPrice !== null
-                          ? `₹${eventPrice}`
-                          : "Free"}
+                        {formatEventPrice(event)}
                       </strong>
 
                       <button
@@ -430,7 +466,10 @@ function HomeHighlights() {
           ) : (
             <div className="empty-highlight">
               <span>🎟️</span>
-              <p>No upcoming events</p>
+              <p>
+                No upcoming events available at the moment. Stay tuned for new
+                events!
+              </p>
             </div>
           )}
 

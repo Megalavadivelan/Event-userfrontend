@@ -219,6 +219,55 @@
   font-size: 12px;
 }
 
+.availability-feedback {
+  margin: 12px 0 0;
+  color: #bca4d4;
+  font-size: 12px;
+}
+
+.availability-error,
+.sold-out-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 13px;
+  padding: 12px 14px;
+  border: 1px solid rgba(220, 95, 119, 0.35);
+  border-radius: 11px;
+  background: rgba(144, 40, 61, 0.12);
+  color: #ffc0ca;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.availability-error button {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border: 1px solid rgba(191, 131, 238, 0.45);
+  border-radius: 8px;
+  background: rgba(115, 55, 162, 0.28);
+  color: #ead9fa;
+  cursor: pointer;
+}
+
+.availability-error button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.sold-out-notice strong {
+  color: #ff9aa7;
+  font-size: 14px;
+}
+
+.booking-error-message {
+  flex: 1 0 100%;
+  margin: 0;
+  color: #ff9aa7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* =====================================================
    ATTENDEES
 ===================================================== */

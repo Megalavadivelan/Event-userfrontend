@@ -4,7 +4,10 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
 
-const PROFILE_API_URL = "http://localhost:2005";
+const PROFILE_API_URL = (
+  import.meta.env.VITE_USER_API_URL ||
+  "https://event-userbackend.vercel.app"
+).replace(/\/+$/, "");
 
 const saveUserToStorage = (updatedUser) => {
   localStorage.setItem("user", JSON.stringify(updatedUser));
@@ -227,7 +230,6 @@ const Profile = () => {
         setMessage("");
       }, 3000);
     } catch (error) {
-      console.error("Profile update failed:", error);
       setMessageType("error");
       setMessage(
         error.response?.data?.message ||

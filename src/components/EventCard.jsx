@@ -1,6 +1,5 @@
-import React from "react";
-
 import { useNavigate } from "react-router-dom";
+import TicketAvailability from "./TicketAvailability.jsx";
 
 import "../styles/EventCard.css";
 
@@ -13,12 +12,6 @@ const EventCard = ({ event }) => {
 
   const eventStatus =
     event.status || "Upcoming";
-
-  const isCompleted =
-    eventStatus.toLowerCase() === "completed";
-
-  const isOngoing =
-    eventStatus.toLowerCase() === "ongoing";
 
   // =====================================================
   // VIEW EVENT
@@ -105,11 +98,9 @@ const EventCard = ({ event }) => {
             📍 {event.location || "Location not available"}
           </p>
 
-          <p>
-            🎟 {event.tickets || 0} Tickets
-          </p>
-
         </div>
+
+        <TicketAvailability event={event} showPrice />
 
         {/* VIEW EVENT */}
 

@@ -1,0 +1,82 @@
+.ticket-availability {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--theme-border, rgba(174, 123, 225, 0.24));
+  border-radius: 13px;
+  background: var(--theme-surface-alt, rgba(255, 255, 255, 0.035));
+  color: var(--theme-text, #f8f5fc);
+}
+
+.ticket-availability-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  color: var(--theme-text, #f8f5fc);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ticket-availability-label {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(var(--theme-accent-rgb, 148, 87, 214), 0.34);
+  border-radius: 999px;
+  background: rgba(var(--theme-accent-rgb, 148, 87, 214), 0.12);
+  color: var(--theme-accent-light, #c99bea);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ticket-availability-label.filling-fast {
+  border-color: rgba(235, 174, 83, 0.42);
+  background: rgba(235, 174, 83, 0.12);
+  color: #efc681;
+}
+
+.ticket-availability-label.sold-out {
+  border-color: rgba(238, 103, 119, 0.42);
+  background: rgba(238, 103, 119, 0.12);
+  color: #ff9aa7;
+}
+
+.ticket-availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ticket-availability-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px;
+  border: 1px solid var(--theme-border, rgba(174, 123, 225, 0.16));
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.ticket-availability-item span {
+  color: var(--theme-muted, #aaa4b5);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.ticket-availability-item strong {
+  color: var(--theme-text, #f8f5fc);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 430px) {
+  .ticket-availability {
+    padding: 10px;
+  }
+
+  .ticket-availability-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,9 +1,74 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { USER_API_BASE_URL } from "../services/eventApi.js";
 import "../styles/MyBookings.css";
 
-const API_URL = "https://event-userbackend.vercel.app";
+const getKolkataDateKey = (value) => {
+  const date = value === undefined ? new Date() : new Date(value);
+  if (!Number.isFinite(date.getTime())) {
+    return null;
+  }
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map(({ type, value: partValue }) => [type, partValue])
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
+};
+
+const getRemainingCancellationDays = (eventDate) => {
+  if (
+    eventDate === undefined ||
+    eventDate === null ||
+    eventDate === ""
+  ) {
+    return null;
+  }
+
+  const eventDateKey = getKolkataDateKey(eventDate);
+  const todayKey = getKolkataDateKey();
+
+  if (!eventDateKey || !todayKey) {
+    return null;
+  }
+
+  const deadline = new Date(`${eventDateKey}T00:00:00.000Z`);
+  deadline.setUTCDate(deadline.getUTCDate() - 5);
+
+  return Math.max(
+    0,
+    Math.round(
+      (deadline.getTime() -
+        Date.parse(`${todayKey}T00:00:00.000Z`)) /
+        86400000
+    )
+  );
+};
+
+const isBookingCancelled = (booking) =>
+  String(booking?.status || "").trim().toLowerCase() === "cancelled";
+
+const getRefundStatusMessage = (status) => {
+  if (status === "Mock Refunded") {
+    return "Mock Refunded — no real payment was processed.";
+  }
+  if (status === "Not Applicable") {
+    return "Refund not applicable.";
+  }
+  if (status === "Refunded" || status === "Completed") {
+    return "Refund Successfully Completed";
+  }
+  return `Refund status: ${status || "Not available"}`;
+};
 
 const MyBookings = () => {
   const navigate = useNavigate();
@@ -11,6 +76,10 @@ const MyBookings = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
+  const [cancellationPending, setCancellationPending] = useState(false);
+  const [cancellationError, setCancellationError] = useState("");
+  const cancellationRequestRef = useRef(false);
 
   const fetchBookings = useCallback(async () => {
     const storedUser = localStorage.getItem("user");
@@ -45,7 +114,7 @@ const MyBookings = () => {
 
     try {
       const response = await axios.get(
-        `${API_URL}/booking/user/${userId}`,
+        `${USER_API_BASE_URL}/booking/user/${encodeURIComponent(userId)}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -116,7 +185,96 @@ const MyBookings = () => {
   };
 
   const closePopup = () => {
+    if (cancellationRequestRef.current) {
+      return;
+    }
+
     setSelectedBooking(null);
+    setShowCancelConfirmation(false);
+    setCancellationError("");
+  };
+
+  const remainingCancellationDays = selectedBooking
+    ? getRemainingCancellationDays(selectedBooking.eventDate)
+    : null;
+
+  const confirmCancellation = async () => {
+    if (cancellationRequestRef.current) {
+      return;
+    }
+
+    if (!selectedBooking?._id) {
+      setCancellationError("The booking ID is unavailable.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      localStorage.removeItem("user");
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    cancellationRequestRef.current = true;
+    setCancellationPending(true);
+    setCancellationError("");
+
+    try {
+      const response = await axios.patch(
+        `${USER_API_BASE_URL}/booking/cancel/${encodeURIComponent(
+          selectedBooking._id
+        )}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const cancelledBooking = response.data?.booking;
+
+      if (
+        response.data?.success !== true ||
+        !cancelledBooking ||
+        !isBookingCancelled(cancelledBooking)
+      ) {
+        throw new Error(
+          response.data?.message ||
+            "The backend did not confirm that this booking was cancelled."
+        );
+      }
+
+      const updatedBooking = {
+        ...selectedBooking,
+        ...cancelledBooking,
+      };
+      setSelectedBooking(updatedBooking);
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          String(booking._id) === String(updatedBooking._id)
+            ? { ...booking, ...updatedBooking }
+            : booking
+        )
+      );
+      setShowCancelConfirmation(false);
+    } catch (error) {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to cancel this booking. Please try again.";
+      console.error("Failed to cancel booking:", message);
+      setCancellationError(message);
+    } finally {
+      cancellationRequestRef.current = false;
+      setCancellationPending(false);
+    }
   };
 
   if (loading) {
@@ -502,6 +660,41 @@ const MyBookings = () => {
               </div>
             </div>
 
+            <div className="booking-cancellation-actions">
+              {isBookingCancelled(selectedBooking) ? (
+                <div
+                  className="booking-cancellation-status"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <strong>Booking Cancelled</strong>
+                  <span>
+                    {getRefundStatusMessage(
+                      selectedBooking.refundStatus
+                    )}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  {cancellationError && (
+                    <p className="booking-cancellation-error" role="alert">
+                      {cancellationError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="cancel-booking-btn"
+                    onClick={() => {
+                      setCancellationError("");
+                      setShowCancelConfirmation(true);
+                    }}
+                  >
+                    Cancel Booking
+                  </button>
+                </>
+              )}
+            </div>
+
             {/* FOOTER */}
             <div className="modal-footer">
               <span>Eventora</span>
@@ -515,6 +708,76 @@ const MyBookings = () => {
             </div>
 
           </div>
+        </div>
+      )}
+
+      {selectedBooking && showCancelConfirmation && (
+        <div
+          className="cancel-confirmation-overlay"
+          onClick={() => {
+            if (!cancellationRequestRef.current) {
+              setShowCancelConfirmation(false);
+              setCancellationError("");
+            }
+          }}
+        >
+          <section
+            className="cancel-confirmation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-confirmation-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="cancel-confirmation-icon">!</div>
+            <p className="cancel-confirmation-eyebrow">BOOKING CANCELLATION</p>
+            <h2 id="cancel-confirmation-title">Cancel this booking?</h2>
+            <p className="cancel-confirmation-deadline">
+              {remainingCancellationDays === null
+                ? "The remaining cancellation period could not be determined from the booking details."
+                : `You have ${remainingCancellationDays} ${
+                    remainingCancellationDays === 1 ? "day" : "days"
+                  } remaining to cancel this booking.`}
+            </p>
+            <p className="cancel-confirmation-message">
+              Are you sure you want to cancel this booking?
+            </p>
+            {cancellationError && (
+              <p className="cancel-confirmation-error" role="alert">
+                {cancellationError}
+              </p>
+            )}
+            <div className="cancel-confirmation-actions">
+              <button
+                type="button"
+                className="cancel-confirmation-reject"
+                disabled={cancellationPending}
+                onClick={() => {
+                  setShowCancelConfirmation(false);
+                  setCancellationError("");
+                }}
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                className="cancel-confirmation-approve"
+                disabled={cancellationPending}
+                onClick={confirmCancellation}
+              >
+                {cancellationPending ? (
+                  <>
+                    <span
+                      className="cancel-confirmation-spinner"
+                      aria-hidden="true"
+                    />
+                    Cancelling...
+                  </>
+                ) : (
+                  "Approve"
+                )}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>
