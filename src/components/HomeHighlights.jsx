@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Memories from "./Memories.jsx";
+import TicketAvailability from "./TicketAvailability.jsx";
 import { getAllEvents } from "../services/eventApi.js";
 import {
   formatEventDateInKolkata,
   getMillisecondsUntilNextKolkataMidnight,
   getUpcomingEvents,
 } from "../utils/upcomingEvents.js";
+import { formatEventPrice } from "../utils/eventPrice.js";
 import "../styles/HomeHighlights.css";
 
 function HomeHighlights() {
@@ -379,11 +381,6 @@ function HomeHighlights() {
                 event.title ||
                 "Untitled Event";
 
-              const eventPrice =
-                event.ticketPrice ??
-                event.price ??
-                event.amount;
-
               return (
                 <div
                   className="home-event-card"
@@ -442,14 +439,12 @@ function HomeHighlights() {
 
                     </div>
 
+                    <TicketAvailability event={event} />
+
                     <div className="home-event-bottom">
 
                       <strong>
-                        {eventPrice !==
-                          undefined &&
-                        eventPrice !== null
-                          ? `₹${eventPrice}`
-                          : "Free"}
+                        {formatEventPrice(event)}
                       </strong>
 
                       <button

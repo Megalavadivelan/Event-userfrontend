@@ -1,6 +1,4 @@
-import React, {
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   useLocation,
@@ -9,11 +7,16 @@ import {
 
 import axios from "axios";
 import SuccessCelebration from "./SuccessCelebration.jsx";
+import TicketAvailability from "./TicketAvailability.jsx";
+import { getEventById, USER_API_BASE_URL } from "../services/eventApi.js";
+import {
+  formatEventPrice,
+  getEventPrice,
+} from "../utils/eventPrice.js";
 
 import "../styles/BookTickets.css";
 
-const BOOKING_API =
-  "https://event-userbackend.vercel.app/booking/create";
+const BOOKING_API = `${USER_API_BASE_URL}/booking/create`;
 
 const BookTickets = () => {
   const navigate =
@@ -22,8 +25,13 @@ const BookTickets = () => {
   const location =
     useLocation();
 
-  const event =
+  const initialEvent =
     location.state?.event;
+
+  const [eventData, setEventData] =
+    useState(initialEvent);
+
+  const event = eventData || initialEvent;
 
   const [ticketCount, setTicketCount] =
     useState(1);
@@ -42,6 +50,121 @@ const BookTickets = () => {
 
   const [showBookingSuccess, setShowBookingSuccess] =
     useState(false);
+
+  const [availabilityLoading, setAvailabilityLoading] =
+    useState(Boolean(initialEvent));
+
+  const [availabilityError, setAvailabilityError] =
+    useState("");
+
+  const [bookingError, setBookingError] =
+    useState("");
+
+  const bookingAttemptRef = useRef(null);
+
+  const eventId =
+    event?._id || event?.id;
+
+  const getBookingAttemptKey = async (userId, bookingData) => {
+    const storageKey = `eventora:booking:${userId}:${eventId}`;
+    const normalizedPayload = JSON.stringify({
+      eventId: String(bookingData.eventId),
+      numberOfTickets: Number(bookingData.numberOfTickets),
+      attendees: bookingData.attendees.map((attendee) => ({
+        name: attendee.name.trim(),
+        email: attendee.email.trim().toLowerCase(),
+        phone: attendee.phone.trim(),
+      })),
+    });
+    const digest = await window.crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(normalizedPayload)
+    );
+    const payloadHash = Array.from(new Uint8Array(digest))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    if (
+      bookingAttemptRef.current?.storageKey === storageKey &&
+      bookingAttemptRef.current.payloadHash === payloadHash
+    ) {
+      return bookingAttemptRef.current.key;
+    }
+
+    let existingAttempt;
+    try {
+      existingAttempt = JSON.parse(
+        window.sessionStorage.getItem(storageKey) || "null"
+      );
+    } catch (error) {
+      console.warn("Could not read the pending booking attempt:", error);
+    }
+
+    if (existingAttempt?.payloadHash === payloadHash) {
+      bookingAttemptRef.current = {
+        storageKey,
+        key: existingAttempt.key,
+        payloadHash,
+      };
+      return existingAttempt.key;
+    }
+
+    const key = window.crypto.randomUUID();
+    const attempt = { key, payloadHash };
+    bookingAttemptRef.current = { storageKey, ...attempt };
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify(attempt));
+    } catch (error) {
+      console.warn("Could not persist the pending booking attempt:", error);
+    }
+    return key;
+  };
+
+  const clearBookingAttempt = (userId) => {
+    const storageKey = `eventora:booking:${userId}:${eventId}`;
+    if (bookingAttemptRef.current?.storageKey === storageKey) {
+      bookingAttemptRef.current = null;
+    }
+    try {
+      window.sessionStorage.removeItem(storageKey);
+    } catch (error) {
+      console.warn("Could not clear the completed booking attempt:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (!eventId) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const loadAvailability = async () => {
+      setAvailabilityLoading(true);
+      setAvailabilityError("");
+
+      try {
+        const freshEvent = await getEventById(eventId, {
+          signal: controller.signal,
+        });
+        setEventData(freshEvent);
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.error("Failed to refresh ticket availability:", error);
+        setAvailabilityError(
+          "Ticket availability could not be refreshed. Please try again."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setAvailabilityLoading(false);
+        }
+      }
+    };
+
+    loadAvailability();
+    return () => controller.abort();
+  }, [eventId]);
 
   // =====================================================
   // EVENT NOT FOUND
@@ -78,22 +201,60 @@ const BookTickets = () => {
   // EVENT DATA
   // =====================================================
 
-  const eventId =
-    event._id || event.id;
-
   const eventName =
     event.name ||
     event.eventName ||
     event.title ||
     "Untitled Event";
 
-  const ticketPrice =
-    Number(
-      event.ticketPrice ??
-        event.price ??
-        event.amount ??
-        0
-    );
+  const ticketPrice = getEventPrice(event);
+  const priceConfigured = ticketPrice !== null;
+
+  const availableTickets =
+    event.remainingTickets !== undefined &&
+    event.remainingTickets !== null &&
+    event.remainingTickets !== "" &&
+    Number.isInteger(Number(event.remainingTickets))
+      ? Number(event.remainingTickets)
+      : null;
+  const maxSelectableTickets =
+    availableTickets === null
+      ? 0
+      : Math.min(4, availableTickets);
+  const isSoldOut =
+    !availabilityLoading &&
+    !availabilityError &&
+    availableTickets === 0;
+
+  const refreshEventAvailability = async () => {
+    if (!eventId) {
+      throw new Error("Event ID is unavailable.");
+    }
+
+    const freshEvent = await getEventById(eventId);
+    setEventData(freshEvent);
+    setAvailabilityError("");
+
+    const refreshedRemaining = Number(freshEvent.remainingTickets);
+    const nextTicketCount =
+      Number.isInteger(refreshedRemaining) && refreshedRemaining > 0
+        ? Math.min(ticketCount, 4, refreshedRemaining)
+        : ticketCount;
+
+    if (nextTicketCount !== ticketCount) {
+      setTicketCount(nextTicketCount);
+      setAttendees((previous) => {
+        const updated = previous.slice(0, nextTicketCount);
+        while (updated.length < nextTicketCount) {
+          updated.push({ name: "", email: "", phone: "" });
+        }
+        return updated;
+      });
+    }
+
+    window.dispatchEvent(new Event("events-updated"));
+    return freshEvent;
+  };
 
   // =====================================================
   // DATE
@@ -129,12 +290,16 @@ const BookTickets = () => {
   ) => {
     if (
       count < 1 ||
-      count > 4
+      count > maxSelectableTickets ||
+      availabilityLoading ||
+      availabilityError ||
+      submitting
     ) {
       return;
     }
 
     setTicketCount(count);
+    setBookingError("");
 
     setAttendees((previous) => {
       const updated = [
@@ -156,6 +321,22 @@ const BookTickets = () => {
         count
       );
     });
+  };
+
+  const handleAvailabilityRetry = async () => {
+    setAvailabilityLoading(true);
+    setAvailabilityError("");
+
+    try {
+      await refreshEventAvailability();
+    } catch (error) {
+      console.error("Failed to refresh ticket availability:", error);
+      setAvailabilityError(
+        "Ticket availability could not be refreshed. Please try again."
+      );
+    } finally {
+      setAvailabilityLoading(false);
+    }
   };
 
   // =====================================================
@@ -255,7 +436,13 @@ const BookTickets = () => {
   const handleConfirmBooking =
     async () => {
       if (
-        submitting
+        submitting ||
+        availabilityLoading ||
+        availabilityError ||
+        !priceConfigured ||
+        availableTickets === null ||
+        availableTickets < 1 ||
+        ticketCount > availableTickets
       ) {
         return;
       }
@@ -269,6 +456,7 @@ const BookTickets = () => {
       try {
         setSubmitting(true);
         setShowBookingSuccess(false);
+        setBookingError("");
 
         // ===============================================
         // GET LOGGED-IN USER
@@ -370,9 +558,7 @@ const BookTickets = () => {
         // TOTAL
         // ===============================================
 
-        const totalAmount =
-          ticketPrice *
-          ticketCount;
+        const totalAmount = ticketPrice * ticketCount;
 
         // ===============================================
         // BOOKING DATA
@@ -415,6 +601,11 @@ const BookTickets = () => {
           totalAmount,
         };
 
+        const idempotencyKey = await getBookingAttemptKey(
+          userId,
+          bookingData
+        );
+
         // ===============================================
         // CREATE BOOKING
         // ===============================================
@@ -426,6 +617,7 @@ const BookTickets = () => {
             {
               headers: {
                 Authorization: `Bearer ${token}`,
+                "Idempotency-Key": idempotencyKey,
               },
             }
           );
@@ -433,9 +625,22 @@ const BookTickets = () => {
         if (
           response.data?.success
         ) {
+          clearBookingAttempt(userId);
+          window.dispatchEvent(new Event("events-updated"));
+          try {
+            await refreshEventAvailability();
+          } catch (refreshError) {
+            console.error(
+              "Booking succeeded but ticket availability could not refresh:",
+              refreshError
+            );
+            setAvailabilityError(
+              "Booking confirmed, but ticket availability could not be refreshed."
+            );
+          }
           setShowBookingSuccess(true);
         } else {
-          alert(
+          setBookingError(
             response.data
               ?.message ||
               "Booking failed."
@@ -447,6 +652,42 @@ const BookTickets = () => {
           error.message;
 
         console.error("BOOKING ERROR:", errorMessage);
+
+        if (error.response && error.response.status < 500) {
+          const storedUser = localStorage.getItem("user");
+          if (storedUser) {
+            try {
+              const parsedUser = JSON.parse(storedUser);
+              clearBookingAttempt(
+                parsedUser.id || parsedUser._id || parsedUser.userId
+              );
+            } catch (parseError) {
+              console.error("Could not clear rejected booking attempt:", parseError);
+            }
+          }
+        }
+
+        if (
+          error.response?.data?.code === "INSUFFICIENT_CAPACITY" ||
+          error.response?.status === 409
+        ) {
+          setBookingError(
+            "Seats are not available. Please try again later."
+          );
+          window.dispatchEvent(new Event("events-updated"));
+          try {
+            await refreshEventAvailability();
+          } catch (refreshError) {
+            console.error(
+              "Failed to refresh availability after capacity conflict:",
+              refreshError
+            );
+            setAvailabilityError(
+              "Availability could not be refreshed. Please try again."
+            );
+          }
+          return;
+        }
 
         if (error.response?.status === 401) {
           localStorage.removeItem("token");
@@ -462,7 +703,7 @@ const BookTickets = () => {
           return;
         }
 
-        alert(
+        setBookingError(
           error.response?.data?.message ||
             "Unable to book ticket. Please try again."
         );
@@ -573,12 +814,41 @@ const BookTickets = () => {
               </span>
 
               <strong>
-                {ticketPrice > 0
-                  ? `₹${ticketPrice}`
-                  : "Free"}
+                {formatEventPrice(event)}
               </strong>
 
             </div>
+
+            <TicketAvailability event={event} />
+
+            {availabilityLoading && (
+              <p className="availability-feedback" role="status">
+                Refreshing ticket availability...
+              </p>
+            )}
+
+            {availabilityError && (
+              <div className="availability-error" role="alert">
+                <span>{availabilityError}</span>
+                <button
+                  type="button"
+                  onClick={handleAvailabilityRetry}
+                  disabled={availabilityLoading || submitting}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {isSoldOut && (
+              <div className="sold-out-notice" role="status">
+                <strong>Seats are not available!</strong>
+                <span>
+                  All tickets for this event have been booked. Please try
+                  another event.
+                </span>
+              </div>
+            )}
 
           </div>
 
@@ -600,8 +870,11 @@ const BookTickets = () => {
               </h2>
 
               <p>
-                You can book maximum
-                4 tickets.
+                {maxSelectableTickets > 0
+                  ? `You can select up to ${maxSelectableTickets} ${
+                      maxSelectableTickets === 1 ? "ticket" : "tickets"
+                    }.`
+                  : "No tickets are currently available."}
               </p>
             </div>
 
@@ -616,7 +889,10 @@ const BookTickets = () => {
                 )
               }
               disabled={
-                ticketCount === 1
+                ticketCount === 1 ||
+                availabilityLoading ||
+                Boolean(availabilityError) ||
+                submitting
               }
             >
               −
@@ -643,7 +919,10 @@ const BookTickets = () => {
                 )
               }
               disabled={
-                ticketCount === 4
+                ticketCount >= maxSelectableTickets ||
+                availabilityLoading ||
+                Boolean(availabilityError) ||
+                submitting
               }
             >
               +
@@ -652,8 +931,13 @@ const BookTickets = () => {
           </div>
 
           <div className="ticket-limit">
-            Maximum 4 tickets
-            per booking
+            {availabilityLoading
+              ? "Checking available tickets..."
+              : availableTickets === null
+                ? "Ticket availability is unavailable."
+                : `${availableTickets} ${
+                    availableTickets === 1 ? "ticket" : "tickets"
+                  } remaining`}
           </div>
 
         </div>
@@ -812,7 +1096,7 @@ const BookTickets = () => {
           <div className="summary-left">
 
             <span>
-              Total Tickets
+              Selected Tickets
             </span>
 
             <strong>
@@ -828,28 +1112,43 @@ const BookTickets = () => {
             </span>
 
             <strong>
-              {ticketPrice > 0
-                ? `₹${
-                    ticketPrice *
-                    ticketCount
-                  }`
-                : "Free"}
+              {!priceConfigured
+                ? "Price Unavailable"
+                : ticketPrice === 0
+                  ? "Free"
+                  : `₹${(ticketPrice * ticketCount).toLocaleString("en-IN")}`}
             </strong>
 
           </div>
+
+          {bookingError && (
+            <p className="booking-error-message" role="alert">
+              {bookingError}
+            </p>
+          )}
 
           <button
             className="confirm-booking-btn"
             onClick={
               handleConfirmBooking
             }
-            disabled={submitting}
+            disabled={
+              submitting ||
+              availabilityLoading ||
+              Boolean(availabilityError) ||
+              !priceConfigured ||
+              availableTickets === null ||
+              availableTickets === 0 ||
+              ticketCount > availableTickets
+            }
           >
             {submitting
               ? "Booking..."
-              : "Confirm Booking"}
+              : isSoldOut
+                ? "Sold Out"
+                : "Confirm Booking"}
 
-            {!submitting && (
+            {!submitting && !isSoldOut && (
               <span>
                 →
               </span>

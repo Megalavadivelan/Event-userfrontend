@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllEvents } from "../services/eventApi.js";
+import TicketAvailability from "./TicketAvailability.jsx";
 import {
   getMillisecondsUntilNextKolkataMidnight,
   getUpcomingEvents,
 } from "../utils/upcomingEvents.js";
+import {
+  formatEventPrice,
+  getEventPrice as readEventPrice,
+} from "../utils/eventPrice.js";
 import "../styles/Events.css";
 
 const DEFAULT_CATEGORIES = [
@@ -107,6 +112,14 @@ const Events = () => {
     fetchEvents();
     return () => controller.abort();
   }, [eventRefresh]);
+
+  useEffect(() => {
+    const refreshEvents = () =>
+      setEventRefresh((currentRefresh) => currentRefresh + 1);
+    window.addEventListener("events-updated", refreshEvents);
+    return () =>
+      window.removeEventListener("events-updated", refreshEvents);
+  }, []);
 
   useEffect(() => {
     let midnightTimeout;
@@ -234,24 +247,7 @@ const Events = () => {
   // ===================================================
 
   const getEventPrice = (event) => {
-    const price =
-      event.ticketPrice ??
-      event.price ??
-      event.amount;
-
-    if (
-      price === undefined ||
-      price === null ||
-      price === ""
-    ) {
-      return 0;
-    }
-
-    const numericPrice = Number(price);
-
-    return Number.isNaN(numericPrice)
-      ? 0
-      : numericPrice;
+    return readEventPrice(event);
   };
 
   // ===================================================
@@ -353,6 +349,9 @@ const Events = () => {
     if (selectedPrice !== "All") {
       result = result.filter((event) => {
         const price = getEventPrice(event);
+        if (price === null) {
+          return false;
+        }
 
         if (selectedPrice === "Free") {
           return price === 0;
@@ -464,21 +463,7 @@ const Events = () => {
   // ===================================================
 
   const getPriceDisplay = (event) => {
-    const price =
-      event.ticketPrice ??
-      event.price ??
-      event.amount;
-
-    if (
-      price === undefined ||
-      price === null ||
-      price === "" ||
-      Number(price) === 0
-    ) {
-      return "Free";
-    }
-
-    return `₹${price}`;
+    return formatEventPrice(event);
   };
 
   // ===================================================
@@ -797,6 +782,8 @@ const Events = () => {
                         >
                           {eventName}
                         </h2>
+
+                        <TicketAvailability event={event} />
 
                         <div className="event-bottom">
 

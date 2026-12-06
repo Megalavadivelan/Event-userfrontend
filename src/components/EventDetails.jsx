@@ -7,6 +7,8 @@ import {
 
 import { getAllEvents } from "../services/eventApi.js";
 import { getUpcomingEvents } from "../utils/upcomingEvents.js";
+import { formatEventPrice } from "../utils/eventPrice.js";
+import TicketAvailability from "./TicketAvailability.jsx";
 
 import "../styles/EventDetails.css";
 
@@ -230,17 +232,6 @@ const EventDetails = () => {
     event.details ||
     "No description available.";
 
-  const ticketPrice =
-    Number(
-      event.ticketPrice ??
-        event.price ??
-        event.amount ??
-        0
-    );
-
-  const tickets =
-    event.tickets;
-
   const status =
     event.status ||
     "Upcoming";
@@ -405,27 +396,9 @@ const EventDetails = () => {
                 </div>
               </div>
 
-              <div className="information-box">
-                <div className="information-icon">
-                  🎟️
-                </div>
-
-                <div>
-                  <span>
-                    Available Tickets
-                  </span>
-
-                  <strong>
-                    {tickets !==
-                      undefined &&
-                    tickets !== null
-                      ? tickets
-                      : "Available"}
-                  </strong>
-                </div>
-              </div>
-
             </div>
+
+            <TicketAvailability event={event} />
 
             <div className="booking-section">
 
@@ -435,9 +408,7 @@ const EventDetails = () => {
                 </span>
 
                 <strong>
-                  {ticketPrice > 0
-                    ? `₹${ticketPrice}`
-                    : "Free"}
+                  {formatEventPrice(event)}
                 </strong>
               </div>
 
