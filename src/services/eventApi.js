@@ -1,14 +1,18 @@
-const API_URL = "https://event-userbackend.vercel.app/events";
+const USER_API_BASE_URL = (
+  import.meta.env.VITE_USER_API_URL ||
+  "https://event-userbackend.vercel.app"
+).replace(/\/+$/, "");
+const API_URL = `${USER_API_BASE_URL}/events/getevents`;
 
-export const getAllEvents = async () => {
-
-  const response = await fetch(API_URL);
+export const getAllEvents = async ({ signal } = {}) => {
+  const response = await fetch(API_URL, {
+    cache: "no-store",
+    signal,
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch events");
   }
 
-  const data = await response.json();
-
-  return data;
+  return response.json();
 };
