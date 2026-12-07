@@ -162,6 +162,11 @@
   font-size: 13px;
 }
 
+.attendee-count {
+  margin-left: auto;
+  color: #a875d2;
+}
+
 /* =====================================================
    TICKET COUNTER
 ===================================================== */
@@ -261,6 +266,79 @@
   color: #ff9aa7;
   font-size: 13px;
   line-height: 1.5;
+}
+
+/* =====================================================
+   ATTENDEES
+===================================================== */
+
+.attendees-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.attendee-card {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.attendee-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.attendee-number {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  background: rgba(140, 60, 210, 0.15);
+  border-radius: 9px;
+  color: #c58aff;
+}
+
+.attendee-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.attendee-header span {
+  color: #666;
+  font-size: 11px;
+}
+
+.attendee-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.form-group label {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0a0a0d;
+  color: #fff;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: rgba(170, 90, 255, 0.7);
+  box-shadow: 0 0 15px rgba(130, 55, 210, 0.12);
 }
 
 /* =====================================================
@@ -447,6 +525,10 @@
 ===================================================== */
 
 @media (max-width: 800px) {
+  .attendee-form {
+    grid-template-columns: 1fr;
+  }
+
   .booking-summary {
     flex-wrap: wrap;
   }
