@@ -36,15 +36,6 @@ const BookTickets = () => {
   const [ticketCount, setTicketCount] =
     useState(1);
 
-  const [attendees, setAttendees] =
-    useState([
-      {
-        name: "",
-        email: "",
-        phone: "",
-      },
-    ]);
-
   const [submitting, setSubmitting] =
     useState(false);
 
@@ -74,11 +65,6 @@ const BookTickets = () => {
     const normalizedPayload = JSON.stringify({
       eventId: String(bookingData.eventId),
       numberOfTickets: Number(bookingData.numberOfTickets),
-      attendees: bookingData.attendees.map((attendee) => ({
-        name: attendee.name.trim(),
-        email: attendee.email.trim().toLowerCase(),
-        phone: attendee.phone.trim(),
-      })),
     });
     const digest = await window.crypto.subtle.digest(
       "SHA-256",
@@ -247,13 +233,6 @@ const BookTickets = () => {
 
     if (nextTicketCount !== ticketCount) {
       setTicketCount(nextTicketCount);
-      setAttendees((previous) => {
-        const updated = previous.slice(0, nextTicketCount);
-        while (updated.length < nextTicketCount) {
-          updated.push({ name: "", email: "", phone: "" });
-        }
-        return updated;
-      });
     }
 
     window.dispatchEvent(new Event("events-updated"));
@@ -304,27 +283,6 @@ const BookTickets = () => {
 
     setTicketCount(count);
     setBookingError("");
-
-    setAttendees((previous) => {
-      const updated = [
-        ...previous,
-      ];
-
-      while (
-        updated.length < count
-      ) {
-        updated.push({
-          name: "",
-          email: "",
-          phone: "",
-        });
-      }
-
-      return updated.slice(
-        0,
-        count
-      );
-    });
   };
 
   const handleAvailabilityRetry = async () => {
@@ -341,96 +299,6 @@ const BookTickets = () => {
     } finally {
       setAvailabilityLoading(false);
     }
-  };
-
-  // =====================================================
-  // ATTENDEE CHANGE
-  // =====================================================
-
-  const handleAttendeeChange = (
-    index,
-    field,
-    value
-  ) => {
-    setAttendees(
-      (previous) => {
-        const updated = [
-          ...previous,
-        ];
-
-        updated[index] = {
-          ...updated[index],
-          [field]: value,
-        };
-
-        return updated;
-      }
-    );
-  };
-
-  // =====================================================
-  // VALIDATION
-  // =====================================================
-
-  const validateBooking = () => {
-    for (
-      let i = 0;
-      i < attendees.length;
-      i++
-    ) {
-      const attendee =
-        attendees[i];
-
-      if (
-        !attendee.name.trim() ||
-        !attendee.email.trim() ||
-        !attendee.phone.trim()
-      ) {
-        alert(
-          `Please fill all details for Attendee ${
-            i + 1
-          }.`
-        );
-
-        return false;
-      }
-
-      const emailPattern =
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (
-        !emailPattern.test(
-          attendee.email
-        )
-      ) {
-        alert(
-          `Please enter a valid email for Attendee ${
-            i + 1
-          }.`
-        );
-
-        return false;
-      }
-
-      const phonePattern =
-        /^[6-9]\d{9}$/;
-
-      if (
-        !phonePattern.test(
-          attendee.phone
-        )
-      ) {
-        alert(
-          `Please enter a valid 10-digit phone number for Attendee ${
-            i + 1
-          }.`
-        );
-
-        return false;
-      }
-    }
-
-    return true;
   };
 
   // =====================================================
@@ -451,10 +319,6 @@ const BookTickets = () => {
       return;
     }
 
-    if (!validateBooking()) {
-      return;
-    }
-
     setBookingError("");
     setShowBookingConfirmation(true);
   };
@@ -471,10 +335,6 @@ const BookTickets = () => {
         availableTickets < 1 ||
         ticketCount > availableTickets
       ) {
-        return;
-      }
-
-      if (!validateBooking()) {
         return;
       }
 
@@ -625,8 +485,6 @@ const BookTickets = () => {
 
           numberOfTickets:
             ticketCount,
-
-          attendees,
 
           totalAmount,
         };
@@ -790,9 +648,7 @@ const BookTickets = () => {
           </h1>
 
           <p>
-            Reserve your seats
-            and share attendee
-            details.
+            Reserve your seats by selecting the number of tickets you need.
           </p>
         </div>
 
@@ -976,153 +832,6 @@ const BookTickets = () => {
 
         </div>
 
-        {/* ATTENDEE DETAILS */}
-
-        <div className="booking-section">
-
-          <div className="booking-section-title">
-
-            <span className="step-number">
-              02
-            </span>
-
-            <div>
-              <h2>
-                Attendee Details
-              </h2>
-
-              <p>
-                Enter details for
-                each ticket holder.
-              </p>
-            </div>
-
-            <span className="attendee-count">
-              {ticketCount}{" "}
-              {ticketCount === 1
-                ? "Attendee"
-                : "Attendees"}
-            </span>
-
-          </div>
-
-          <div className="attendees-container">
-
-            {attendees.map(
-              (
-                attendee,
-                index
-              ) => (
-                <div
-                  className="attendee-card"
-                  key={index}
-                >
-
-                  <div className="attendee-header">
-
-                    <div className="attendee-number">
-                      {index + 1}
-                    </div>
-
-                    <div>
-                      <h3>
-                        Attendee{" "}
-                        {index + 1}
-                      </h3>
-
-                      <span>
-                        Ticket{" "}
-                        {index + 1}
-                      </span>
-                    </div>
-
-                  </div>
-
-                  <div className="attendee-form">
-
-                    <div className="form-group">
-
-                      <label>
-                        Full Name
-                      </label>
-
-                      <input
-                        type="text"
-                        placeholder="Enter attendee name"
-                        value={
-                          attendee.name
-                        }
-                        onChange={(e) =>
-                          handleAttendeeChange(
-                            index,
-                            "name",
-                            e.target.value
-                          )
-                        }
-                      />
-
-                    </div>
-
-                    <div className="form-group">
-
-                      <label>
-                        Email Address
-                      </label>
-
-                      <input
-                        type="email"
-                        placeholder="Enter email address"
-                        value={
-                          attendee.email
-                        }
-                        onChange={(e) =>
-                          handleAttendeeChange(
-                            index,
-                            "email",
-                            e.target.value
-                          )
-                        }
-                      />
-
-                    </div>
-
-                    <div className="form-group">
-
-                      <label>
-                        Phone Number
-                      </label>
-
-                      <input
-                        type="tel"
-                        maxLength="10"
-                        placeholder="10-digit phone number"
-                        value={
-                          attendee.phone
-                        }
-                        onChange={(e) =>
-                          handleAttendeeChange(
-                            index,
-                            "phone",
-                            e.target.value.replace(
-                              /\D/g,
-                              ""
-                            )
-                          )
-                        }
-                      />
-
-                    </div>
-
-                  </div>
-
-                </div>
-              )
-            )}
-
-          </div>
-
-        </div>
-
         {/* SUMMARY */}
 
         <div className="booking-summary">
@@ -1130,7 +839,19 @@ const BookTickets = () => {
           <div className="summary-left">
 
             <span>
-              Selected Tickets
+              Number of Members
+            </span>
+
+            <strong>
+              {ticketCount}
+            </strong>
+
+          </div>
+
+          <div className="summary-left">
+
+            <span>
+              Number of Tickets
             </span>
 
             <strong>
