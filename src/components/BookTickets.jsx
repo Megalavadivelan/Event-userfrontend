@@ -51,6 +51,9 @@ const BookTickets = () => {
   const [showBookingSuccess, setShowBookingSuccess] =
     useState(false);
 
+  const [showBookingConfirmation, setShowBookingConfirmation] =
+    useState(false);
+
   const [availabilityLoading, setAvailabilityLoading] =
     useState(Boolean(initialEvent));
 
@@ -61,6 +64,7 @@ const BookTickets = () => {
     useState("");
 
   const bookingAttemptRef = useRef(null);
+  const bookingSubmissionRef = useRef(false);
 
   const eventId =
     event?._id || event?.id;
@@ -433,10 +437,33 @@ const BookTickets = () => {
   // CONFIRM BOOKING
   // =====================================================
 
+  const handleRequestBookingConfirmation = () => {
+    if (
+      submitting ||
+      bookingSubmissionRef.current ||
+      availabilityLoading ||
+      availabilityError ||
+      !priceConfigured ||
+      availableTickets === null ||
+      availableTickets < 1 ||
+      ticketCount > availableTickets
+    ) {
+      return;
+    }
+
+    if (!validateBooking()) {
+      return;
+    }
+
+    setBookingError("");
+    setShowBookingConfirmation(true);
+  };
+
   const handleConfirmBooking =
     async () => {
       if (
         submitting ||
+        bookingSubmissionRef.current ||
         availabilityLoading ||
         availabilityError ||
         !priceConfigured ||
@@ -447,12 +474,11 @@ const BookTickets = () => {
         return;
       }
 
-      if (
-        !validateBooking()
-      ) {
+      if (!validateBooking()) {
         return;
       }
 
+      bookingSubmissionRef.current = true;
       try {
         setSubmitting(true);
         setShowBookingSuccess(false);
@@ -472,6 +498,7 @@ const BookTickets = () => {
             "Please login before booking a ticket."
           );
 
+          setShowBookingConfirmation(false);
           navigate("/login", {
             replace: true,
           });
@@ -486,6 +513,7 @@ const BookTickets = () => {
             "Your session has expired. Please log in again."
           );
 
+          setShowBookingConfirmation(false);
           navigate("/login", {
             replace: true,
           });
@@ -537,6 +565,7 @@ const BookTickets = () => {
             "authToken"
           );
 
+          setShowBookingConfirmation(false);
           navigate("/");
           return;
         }
@@ -550,6 +579,7 @@ const BookTickets = () => {
             "Event ID is missing."
           );
 
+          setShowBookingConfirmation(false);
           navigate("/events");
           return;
         }
@@ -639,7 +669,9 @@ const BookTickets = () => {
             );
           }
           setShowBookingSuccess(true);
+          setShowBookingConfirmation(false);
         } else {
+          setShowBookingConfirmation(false);
           setBookingError(
             response.data
               ?.message ||
@@ -647,6 +679,7 @@ const BookTickets = () => {
           );
         }
       } catch (error) {
+        setShowBookingConfirmation(false);
         const errorMessage =
           error.response?.data?.message ||
           error.message;
@@ -708,6 +741,7 @@ const BookTickets = () => {
             "Unable to book ticket. Please try again."
         );
       } finally {
+        bookingSubmissionRef.current = false;
         setSubmitting(false);
       }
     };
@@ -1130,7 +1164,7 @@ const BookTickets = () => {
           <button
             className="confirm-booking-btn"
             onClick={
-              handleConfirmBooking
+              handleRequestBookingConfirmation
             }
             disabled={
               submitting ||
@@ -1167,6 +1201,54 @@ const BookTickets = () => {
         actionLabel="View My Bookings"
         onAction={() => navigate("/mybookings")}
       />
+    )}
+    {showBookingConfirmation && (
+      <div
+        className="booking-confirmation-backdrop"
+        role="presentation"
+      >
+        <div
+          className="booking-confirmation-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-confirmation-title"
+          aria-describedby="booking-confirmation-message booking-confirmation-note"
+        >
+          <span className="booking-confirmation-eyebrow">
+            EVENTORA
+          </span>
+          <h2 id="booking-confirmation-title">
+            Confirm Your Booking?
+          </h2>
+          <p id="booking-confirmation-message">
+            Are you sure you want to confirm this booking?
+          </p>
+          <p
+            className="booking-confirmation-note"
+            id="booking-confirmation-note"
+          >
+            Cancellation is not available once your booking is confirmed.
+          </p>
+          <div className="booking-confirmation-actions">
+            <button
+              type="button"
+              className="booking-confirmation-cancel"
+              onClick={() => setShowBookingConfirmation(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="booking-confirmation-submit"
+              onClick={handleConfirmBooking}
+              disabled={submitting}
+            >
+              {submitting ? "Booking..." : "Confirm"}
+            </button>
+          </div>
+        </div>
+      </div>
     )}
     </>
   );

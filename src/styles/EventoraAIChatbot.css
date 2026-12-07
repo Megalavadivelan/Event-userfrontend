@@ -304,12 +304,48 @@
   color: var(--chat-muted);
 }
 
+.ai-event-status-sold-out {
+  border-color: #ff9aa5;
+  background: #8f1d2b;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
 .ai-event-description {
   margin: 8px 0 0;
   color: var(--chat-muted);
   font-size: 12px;
   line-height: 1.5;
   white-space: pre-wrap;
+}
+
+.ai-event-ticket-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 0;
+}
+
+.ai-event-ticket-counts div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--chat-border);
+  border-radius: 9px;
+  background: rgba(var(--chat-accent-rgb), 0.08);
+}
+
+.ai-event-ticket-counts dt {
+  color: var(--chat-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.ai-event-ticket-counts dd {
+  margin: 4px 0 0;
+  color: var(--chat-text);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .ai-event-details {
@@ -521,6 +557,10 @@ html[data-theme="light"] .ai-assistant-panel {
 
   .ai-assistant-messages {
     padding: 16px 14px;
+  }
+
+  .ai-event-ticket-counts {
+    grid-template-columns: 1fr;
   }
 
   .ai-assistant-composer {

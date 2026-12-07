@@ -7,13 +7,26 @@ import purpleEventHero from "../assets/hero-event-purple.png";
 import eventoraLogo from "../assets/eventora-logo.png";
 
 const heroSlides = [
-  { src: hero, alt: "Event Management" },
-  { src: eventHero, alt: "Audience watching a live event" },
-  { src: purpleEventHero, alt: "Audience at a purple-lit event" },
+  {
+    src: hero,
+    alt: "Event Management",
+    shapeClass: "hero-image-shape-one",
+  },
+  {
+    src: eventHero,
+    alt: "Audience watching a live event",
+    shapeClass: "hero-image-shape-two",
+  },
+  {
+    src: purpleEventHero,
+    alt: "Audience at a purple-lit event",
+    shapeClass: "hero-image-shape-three",
+  },
   {
     src: eventoraLogo,
     alt: "Eventora logo",
     className: "hero-image-logo",
+    shapeClass: "hero-image-shape-four",
   },
 ];
 
@@ -112,7 +125,11 @@ function Hero() {
 
         
 
-        <div className={`hero-image-card ${activeImageIndex === 3 ? "hero-image-card-logo" : ""}`}>
+        <div
+          className={`hero-image-card ${heroSlides[activeImageIndex].shapeClass} ${
+            activeImageIndex === 3 ? "hero-image-card-logo" : ""
+          }`}
+        >
 
           {heroSlides.map((slide, index) => (
             <img

@@ -10,7 +10,6 @@ const USER_API_BASE_URL = (
   "https://event-userbackend.vercel.app"
 ).replace(/\/+$/, "");
 const CHATBOT_API_URL = `${USER_API_BASE_URL}/chatbot/ask`;
-const BOOKING_CANCEL_API_URL = `${USER_API_BASE_URL}/booking/cancel`;
 const MAX_MESSAGE_LENGTH = 1000;
 
 const initialMessage = {
@@ -71,34 +70,64 @@ function SendIcon() {
 }
 
 function EventCard({ event }) {
+  const eventName = event.name || event.eventName || event.title;
+  const totalBookedTickets =
+    event.totalBookedTickets ?? event.bookedTickets;
+  const availabilityStatus =
+    event.availabilityLabel ||
+    event.ticketAvailabilityStatus ||
+    event.ticketStatus ||
+    (String(event.status || "").trim().toLowerCase() === "sold out"
+      ? event.status
+      : "");
+  const isSoldOut =
+    String(availabilityStatus).trim().toLowerCase() === "sold out";
   const details = [
     ["Date", event.date],
     ["Time", event.time],
     ["Venue", event.venue],
     ["Location", event.location],
   ].filter(([, value]) => value);
+  const ticketCounts = [
+    ["Total Tickets", event.totalTickets],
+    ["Total Booked Tickets", totalBookedTickets],
+    ["Remaining Tickets", event.remainingTickets],
+  ].filter(([, value]) => value !== undefined && value !== null && value !== "");
 
   return (
     <article className="ai-event-card">
       <div className="ai-event-card-heading">
         <div>
-          <h4>{event.name || "Event details"}</h4>
+          <h4>{eventName || "Event details"}</h4>
           {event.category && (
             <p className="ai-event-category">{event.category}</p>
           )}
         </div>
-        {event.status && (
+        {availabilityStatus && (
           <span
-            className="ai-event-status"
-            data-status={event.status.toLowerCase()}
+            className={`ai-event-status ${
+              isSoldOut ? "ai-event-status-sold-out" : ""
+            }`}
+            data-status={String(availabilityStatus).toLowerCase()}
           >
-            {event.status}
+            {isSoldOut ? "SOLD OUT" : availabilityStatus}
           </span>
         )}
       </div>
 
       {event.description && (
         <p className="ai-event-description">{event.description}</p>
+      )}
+
+      {ticketCounts.length > 0 && (
+        <dl className="ai-event-ticket-counts">
+          {ticketCounts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{String(value)}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       {details.length > 0 && (
@@ -252,12 +281,10 @@ function EventoraAIChatbot() {
         throw requestError;
       }
 
-      if (
-        !responseData?.success ||
-        typeof responseData.answer !== "string" ||
-        !Array.isArray(responseData.events)
-      ) {
-        responseMessage = "The event assistant returned an invalid response.";
+      if (typeof responseData?.answer !== "string") {
+        responseMessage =
+          responseData?.message ||
+          "The event assistant returned an invalid response.";
         const requestError = new Error(responseMessage);
         requestError.status = response.status;
         requestError.responseMessage = responseMessage;
@@ -265,76 +292,16 @@ function EventoraAIChatbot() {
       }
 
       responseMessage = "Chatbot response received.";
-      let assistantAnswer = responseData.answer;
-      let assistantEvents = responseData.events.filter(
-        (item) => item && typeof item === "object"
-      );
-      const cancellation = assistantEvents.find(
+      const assistantAnswer = responseData.answer;
+      const assistantEvents = (Array.isArray(responseData.events)
+        ? responseData.events
+        : []
+      ).filter(
         (item) =>
-          item.cancellationAction === "cancel" &&
-          typeof item.bookingId === "string"
+          item &&
+          typeof item === "object" &&
+          !item.cancellationAction
       );
-
-      if (cancellation) {
-        let cancellationStatus = null;
-        let cancellationMessage = "Network request failed";
-        try {
-          const cancellationResponse = await fetch(
-            `${BOOKING_CANCEL_API_URL}/${encodeURIComponent(
-              cancellation.bookingId
-            )}`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-              body: JSON.stringify({ timeZone }),
-            }
-          );
-          cancellationStatus = cancellationResponse.status;
-          let cancellationData;
-          try {
-            cancellationData = await cancellationResponse.json();
-          } catch {
-            cancellationData = null;
-            cancellationMessage =
-              cancellationResponse.statusText ||
-              "The response body was not valid JSON.";
-          }
-
-          if (!cancellationResponse.ok || !cancellationData?.success) {
-            cancellationMessage =
-              cancellationData?.message ||
-              cancellationResponse.statusText ||
-              "The cancellation could not be completed.";
-            const cancellationError = new Error(cancellationMessage);
-            cancellationError.status = cancellationResponse.status;
-            cancellationError.responseMessage = cancellationMessage;
-            throw cancellationError;
-          }
-
-          assistantAnswer = `Your booking for ${cancellation.name} has been cancelled. Eventora does not currently list or process a refund policy, so please contact the Eventora team if you have refund questions. Thank you for choosing Eventora!`;
-        } catch (cancellationError) {
-          logHttpFailure({
-            method: "PATCH",
-            url: `${BOOKING_CANCEL_API_URL}/${encodeURIComponent(
-              cancellation.bookingId
-            )}`,
-            status: cancellationError.status ?? cancellationStatus,
-            responseMessage:
-              cancellationError.responseMessage ||
-              sanitizeResponseMessage(
-                cancellationError.message,
-                cancellationMessage
-              ),
-          });
-          assistantAnswer = cancellationError.status
-            ? `I couldn't complete the cancellation. ${cancellationError.responseMessage || "The booking was not confirmed as cancelled."} Please check My Bookings for the current status.`
-            : "I couldn't verify whether the cancellation completed because the request failed. Please check My Bookings before trying again.";
-        }
-        assistantEvents = [];
-      }
 
       setMessages((currentMessages) => [
         ...currentMessages,

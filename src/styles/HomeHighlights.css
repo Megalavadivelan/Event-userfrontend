@@ -441,6 +441,42 @@
   margin-top: 10px;
 }
 
+.events-highlight-section:not(.is-visible) .section-heading-row > div,
+.events-highlight-section:not(.is-visible) .view-all-btn,
+.events-highlight-section:not(.is-visible) .home-event-card,
+.events-highlight-section:not(.is-visible) .empty-highlight {
+  opacity: 0;
+  transform: translateX(-34px);
+}
+
+.events-highlight-section.is-visible .section-heading-row > div,
+.events-highlight-section.is-visible .view-all-btn {
+  animation: upcomingContentEnter 700ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+.events-highlight-section.is-visible .view-all-btn {
+  animation-delay: 100ms;
+}
+
+.events-highlight-section.is-visible .home-event-card,
+.events-highlight-section.is-visible .empty-highlight {
+  animation: upcomingContentEnter 700ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--event-enter-delay, 0ms) backwards;
+}
+
+@keyframes upcomingContentEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 
 /* =====================================================
    HOME EVENTS GRID
@@ -830,6 +866,34 @@
 
   margin-left: auto;
   margin-right: auto;
+}
+
+.organizers-section:not(.is-visible) .organizers-heading,
+.organizers-section:not(.is-visible) .organizer-carousel-viewport,
+.organizers-section:not(.is-visible) .organizer-cards-static,
+.organizers-section:not(.is-visible) > .empty-highlight {
+  opacity: 0;
+  transform: translateX(34px);
+}
+
+.organizers-section.is-visible .organizers-heading,
+.organizers-section.is-visible .organizer-carousel-viewport,
+.organizers-section.is-visible .organizer-cards-static,
+.organizers-section.is-visible > .empty-highlight {
+  animation: happyCustomersEnter 700ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+@keyframes happyCustomersEnter {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 
@@ -1392,6 +1456,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .events-highlight-section :is(
+    .section-heading-row > div,
+    .view-all-btn,
+    .home-event-card,
+    .empty-highlight
+  ),
+  .organizers-section :is(
+    .organizers-heading,
+    .organizer-carousel-viewport,
+    .organizer-cards-static,
+    .empty-highlight
+  ) {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .organizer-cards-track {
     animation: none;
   }

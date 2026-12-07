@@ -14,7 +14,8 @@ import "../styles/HomeHighlights.css";
 
 function HomeHighlights() {
   const navigate = useNavigate();
-  const organizersHeadingRef = useRef(null);
+  const eventsSectionRef = useRef(null);
+  const organizersSectionRef = useRef(null);
 
   const [events, setEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(true);
@@ -24,7 +25,13 @@ function HomeHighlights() {
   const [commentsLoading, setCommentsLoading] = useState(true);
   const [commentsError, setCommentsError] = useState("");
   const [commentsRetry, setCommentsRetry] = useState(0);
-  const [organizersHeadingVisible, setOrganizersHeadingVisible] =
+  const [eventsSectionVisible, setEventsSectionVisible] =
+    useState(
+      () =>
+        typeof window !== "undefined" &&
+        !("IntersectionObserver" in window)
+    );
+  const [organizersSectionVisible, setOrganizersSectionVisible] =
     useState(
       () =>
         typeof window !== "undefined" &&
@@ -32,20 +39,39 @@ function HomeHighlights() {
     );
 
   useEffect(() => {
-    const heading = organizersHeadingRef.current;
-
-    if (!heading) {
+    if (!("IntersectionObserver" in window)) {
       return undefined;
     }
 
-    if (!("IntersectionObserver" in window)) return undefined;
-
     const observer = new window.IntersectionObserver(
-      ([entry]) => setOrganizersHeadingVisible(entry.isIntersecting),
-      { threshold: 0.5 }
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            return;
+          }
+
+          if (entry.target === eventsSectionRef.current) {
+            setEventsSectionVisible(true);
+          }
+
+          if (entry.target === organizersSectionRef.current) {
+            setOrganizersSectionVisible(true);
+          }
+
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12 }
     );
 
-    observer.observe(heading);
+    if (eventsSectionRef.current) {
+      observer.observe(eventsSectionRef.current);
+    }
+
+    if (organizersSectionRef.current) {
+      observer.observe(organizersSectionRef.current);
+    }
+
     return () => observer.disconnect();
   }, []);
 
@@ -315,7 +341,12 @@ function HomeHighlights() {
           EVENTS SECTION
       ================================================= */}
 
-      <div className="highlight-section events-highlight-section">
+      <div
+        ref={eventsSectionRef}
+        className={`highlight-section events-highlight-section ${
+          eventsSectionVisible ? "is-visible" : ""
+        }`}
+      >
 
         <div className="section-heading-row">
 
@@ -389,6 +420,7 @@ function HomeHighlights() {
                     event.id ||
                     index
                   }
+                  style={{ "--event-enter-delay": `${index * 110}ms` }}
                   onClick={() =>
                     openEvent(event)
                   }
@@ -412,6 +444,12 @@ function HomeHighlights() {
                         event.eventCategory ||
                         "Event"}
                     </span>
+
+                    <TicketAvailability
+                      event={event}
+                      compact
+                      overlay
+                    />
 
                   </div>
 
@@ -438,8 +476,6 @@ function HomeHighlights() {
                       </span>
 
                     </div>
-
-                    <TicketAvailability event={event} />
 
                     <div className="home-event-bottom">
 
@@ -484,12 +520,13 @@ function HomeHighlights() {
       ================================================= */}
 
       <div
+        ref={organizersSectionRef}
         className={`organizers-section ${
-          organizersHeadingVisible ? "hearts-active" : ""
+          organizersSectionVisible ? "is-visible hearts-active" : ""
         }`}
       >
 
-        <div className="organizers-heading" ref={organizersHeadingRef}>
+        <div className="organizers-heading">
 
           <span className="section-small-title">
             ✦ OUR COMMUNITY
@@ -497,7 +534,7 @@ function HomeHighlights() {
 
           <div
             className={`organizers-title-wrap ${
-              organizersHeadingVisible ? "is-visible" : ""
+              organizersSectionVisible ? "is-visible" : ""
             }`}
           >
             <h2>

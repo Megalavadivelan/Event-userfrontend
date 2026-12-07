@@ -531,7 +531,7 @@
 
   overflow: hidden;
 
-  border-radius: 25px;
+  border-radius: 47% 53% 48% 52% / 40% 43% 57% 60%;
 
   border: 1px solid
     rgba(190, 100, 255, 0.45);
@@ -549,7 +549,24 @@
 
   transition:
     transform 0.5s ease,
+    border-radius 0.85s ease,
     box-shadow 0.5s ease;
+}
+
+.hero-image-card.hero-image-shape-one {
+  border-radius: 47% 53% 48% 52% / 40% 43% 57% 60%;
+}
+
+.hero-image-card.hero-image-shape-two {
+  border-radius: 52% 48% 45% 55% / 43% 38% 62% 57%;
+}
+
+.hero-image-card.hero-image-shape-three {
+  border-radius: 45% 55% 54% 46% / 38% 46% 54% 62%;
+}
+
+.hero-image-card.hero-image-shape-four {
+  border-radius: 55% 45% 50% 50% / 45% 40% 60% 55%;
 }
 
 
@@ -1186,8 +1203,6 @@
     width: 82vw;
 
     height: 370px;
-
-    border-radius: 20px;
   }
 
 

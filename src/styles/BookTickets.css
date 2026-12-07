@@ -4,7 +4,7 @@
 
 .booking-page {
   min-height: 100vh;
-  padding: 115px 25px 60px;
+  padding: 10px 25px 60px;
 
   background:
     radial-gradient(
@@ -412,6 +412,94 @@
 }
 
 /* =====================================================
+   BOOKING CONFIRMATION
+===================================================== */
+
+.booking-confirmation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 2, 7, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.booking-confirmation-modal {
+  width: min(460px, 100%);
+  box-sizing: border-box;
+  padding: 32px;
+  border: 1px solid rgba(180, 100, 255, 0.32);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(132, 64, 190, 0.16), transparent 42%),
+    #100d16;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.booking-confirmation-eyebrow {
+  color: #bd7cff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.booking-confirmation-modal h2 {
+  margin: 12px 0;
+  font-size: clamp(22px, 5vw, 28px);
+}
+
+.booking-confirmation-modal > p {
+  color: #d3ced8;
+  line-height: 1.6;
+}
+
+.booking-confirmation-modal .booking-confirmation-note {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-left: 3px solid #a855f7;
+  border-radius: 0 8px 8px 0;
+  background: rgba(132, 64, 190, 0.12);
+  color: #c9b8d9;
+  font-size: 13px;
+}
+
+.booking-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.booking-confirmation-actions button {
+  min-width: 105px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.booking-confirmation-cancel {
+  border: 1px solid rgba(210, 195, 225, 0.25);
+  background: transparent;
+  color: #e4dfea;
+}
+
+.booking-confirmation-submit {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #7436c9, #a855f7);
+  color: #fff;
+}
+
+.booking-confirmation-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* =====================================================
    ERROR
 ===================================================== */
 
@@ -466,7 +554,7 @@
 
 @media (max-width: 600px) {
   .booking-page {
-    padding: 100px 15px 40px;
+    padding: 10px 15px 40px;
   }
 
   .booking-header {
@@ -477,5 +565,17 @@
   .booking-section,
   .booking-summary {
     padding: 18px;
+  }
+
+  .booking-confirmation-modal {
+    padding: 25px 21px;
+  }
+
+  .booking-confirmation-actions {
+    flex-direction: column-reverse;
+  }
+
+  .booking-confirmation-actions button {
+    width: 100%;
   }
 }

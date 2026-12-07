@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import "../styles/Memories.css";
 
 const memories = [
@@ -66,8 +67,42 @@ const memoryColumns = [
 ];
 
 function Memories() {
+  const sectionRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !("IntersectionObserver" in window)
+  );
+
+  useEffect(() => {
+    const section = sectionRef.current;
+
+    if (!section || !("IntersectionObserver" in window)) {
+      return undefined;
+    }
+
+    const observer = new window.IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+
+        setIsVisible(true);
+        observer.unobserve(entry.target);
+      },
+      { threshold: 0.01 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="memories-section" aria-labelledby="memories-heading">
+    <section
+      ref={sectionRef}
+      className={`memories-section ${isVisible ? "is-visible" : ""}`}
+      aria-labelledby="memories-heading"
+    >
       <div className="memories-heading">
         <span className="memories-eyebrow">EVENTORA MOMENTS</span>
         <h2 id="memories-heading">

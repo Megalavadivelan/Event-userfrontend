@@ -100,7 +100,7 @@ const EventCard = ({ event }) => {
 
         </div>
 
-        <TicketAvailability event={event} showPrice />
+        <TicketAvailability event={event} compact />
 
         {/* VIEW EVENT */}
 

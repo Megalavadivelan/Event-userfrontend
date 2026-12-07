@@ -771,6 +771,12 @@ const Events = () => {
                           {category}
                         </span>
 
+                        <TicketAvailability
+                          event={event}
+                          compact
+                          overlay
+                        />
+
                       </div>
 
                       {/* CARD CONTENT */}
@@ -782,8 +788,6 @@ const Events = () => {
                         >
                           {eventName}
                         </h2>
-
-                        <TicketAvailability event={event} />
 
                         <div className="event-bottom">
 

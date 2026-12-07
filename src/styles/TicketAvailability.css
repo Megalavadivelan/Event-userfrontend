@@ -41,6 +41,42 @@
   color: #ff9aa7;
 }
 
+.ticket-availability-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid rgba(235, 174, 83, 0.48);
+  border-radius: 999px;
+  background: rgba(69, 45, 16, 0.92);
+  color: #f4cd83;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ticket-availability-badge.filling-fast {
+  border-color: rgba(235, 174, 83, 0.48);
+  background: rgba(69, 45, 16, 0.92);
+  color: #f4cd83;
+}
+
+.ticket-availability-badge.sold-out {
+  border-color: rgba(238, 103, 119, 0.58);
+  background: rgba(83, 27, 38, 0.94);
+  color: #ffb0bb;
+}
+
+.ticket-availability-badge-overlay {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+}
+
 .ticket-availability-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
