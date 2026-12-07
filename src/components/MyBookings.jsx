@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { USER_API_BASE_URL } from "../services/eventApi.js";
@@ -24,20 +24,10 @@ const MyBookings = () => {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searching, setSearching] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [selectedBooking, setSelectedBooking] = useState(null);
-  const [searchInput, setSearchInput] = useState("");
-  const [activeSearch, setActiveSearch] = useState("");
-  const bookingRequestRef = useRef(0);
 
-  const fetchBookings = useCallback(async (eventName = "", isSearch = false) => {
-    const requestId = ++bookingRequestRef.current;
-    const normalizedEventName = eventName.trim();
-    if (isSearch) {
-      setSearching(true);
-    }
-
+  const fetchBookings = useCallback(async () => {
     const storedUser = localStorage.getItem("user");
     const token = localStorage.getItem("token");
 
@@ -69,21 +59,14 @@ const MyBookings = () => {
     }
 
     try {
-      const query = normalizedEventName
-        ? `?${new URLSearchParams({ eventName: normalizedEventName })}`
-        : "";
       const response = await axios.get(
-        `${USER_API_BASE_URL}/booking/user/${encodeURIComponent(userId)}${query}`,
+        `${USER_API_BASE_URL}/booking/user/${encodeURIComponent(userId)}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
-
-      if (requestId !== bookingRequestRef.current) {
-        return;
-      }
 
       if (response.data?.success) {
         const userBookings = response.data.bookings;
@@ -102,10 +85,6 @@ const MyBookings = () => {
         );
       }
     } catch (error) {
-      if (requestId !== bookingRequestRef.current) {
-        return;
-      }
-
       setBookings([]);
       const errorMessage =
         error.response?.data?.message ||
@@ -122,10 +101,7 @@ const MyBookings = () => {
 
       setLoadError(errorMessage);
     } finally {
-      if (requestId === bookingRequestRef.current) {
-        setLoading(false);
-        setSearching(false);
-      }
+      setLoading(false);
     }
   }, [navigate]);
 
@@ -156,21 +132,6 @@ const MyBookings = () => {
 
   const closePopup = () => {
     setSelectedBooking(null);
-  };
-
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const query = searchInput.trim();
-    setActiveSearch(query);
-    setLoadError("");
-    fetchBookings(query, true);
-  };
-
-  const handleClearSearch = () => {
-    setSearchInput("");
-    setActiveSearch("");
-    setLoadError("");
-    fetchBookings("", true);
   };
 
   if (loading) {
@@ -212,52 +173,6 @@ const MyBookings = () => {
           <span className="header-line"></span>
         </div>
 
-        <form
-          className="booking-search"
-          onSubmit={handleSearch}
-          role="search"
-          aria-label="Search your bookings by event name"
-        >
-          <div className="booking-search-field">
-            <svg
-              className="booking-search-icon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 4.2 4.2" />
-            </svg>
-
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search events by name..."
-              aria-label="Search events by name"
-            />
-
-            {(searchInput || activeSearch) && (
-              <button
-                type="button"
-                className="booking-search-clear"
-                onClick={handleClearSearch}
-                aria-label="Clear event search"
-                title="Clear search"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="booking-search-submit"
-            disabled={searching}
-          >
-            {searching ? "Searching..." : "Search"}
-          </button>
-        </form>
-
         {/* EMPTY STATE */}
         {loadError ? (
           <div className="empty-bookings bookings-load-error" role="alert">
@@ -267,21 +182,13 @@ const MyBookings = () => {
               type="button"
               className="view-booking-btn"
               onClick={() => {
+                setLoading(true);
                 setLoadError("");
-                fetchBookings(activeSearch, true);
+                fetchBookings();
               }}
             >
               Try Again
             </button>
-          </div>
-        ) : searching ? (
-          <div className="booking-search-status" role="status" aria-live="polite">
-            <span className="booking-search-spinner" aria-hidden="true"></span>
-            <span>Searching your bookings...</span>
-          </div>
-        ) : bookings.length === 0 && activeSearch ? (
-          <div className="empty-bookings booking-search-empty" role="status">
-            <h2>No bookings found for this event.</h2>
           </div>
         ) : bookings.length === 0 ? (
           <div className="empty-bookings">
