@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/EventoraAIChatbot.css";
 import {
   logHttpFailure,
@@ -12,13 +13,78 @@ const USER_API_BASE_URL = (
 const CHATBOT_API_URL = `${USER_API_BASE_URL}/chatbot/ask`;
 const MAX_MESSAGE_LENGTH = 1000;
 
-const initialMessage = {
-  id: "assistant-welcome",
-  role: "assistant",
-  content:
-    "Hi! I’m Eventora AI. Ask me to find events by name or category, or ask about dates, times, venues, and countdowns.",
-  events: [],
+const getWelcomeMessage = () => {
+  let username = "";
+
+  try {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    username = String(
+      user?.name || user?.username || user?.userName || ""
+    ).trim();
+  } catch {
+    username = "";
+  }
+
+  return {
+    id: "assistant-welcome",
+    role: "assistant",
+    content: username
+      ? `Hi, ${username}! 👋\n\nHow may I help you?`
+      : "Hi! 👋\n\nHow may I help you?",
+    events: [],
+    categories: [],
+  };
 };
+
+const initialMessage = getWelcomeMessage();
+
+function renderAssistantContent(content) {
+  const linkPattern =
+    /(\[(?:[^\]]+)\]\(\/(?:events|contact)\/?\)|\/(?:events|contact)\/?|\b(?:events page|contact page|contact us)\b|\b(?:visit|go to|browse|explore|view|check out|see)\s+(?:(?:the|our)\s+)?events?\b)/gi;
+
+  return String(content).split(linkPattern).map((part, index) => {
+    const markdownLink = part.match(
+      /^\[([^\]]+)\]\((\/(?:events|contact)\/?)\)$/i
+    );
+    const route = part.match(/^\/(events|contact)\/?$/i);
+    const pageName = part.match(/^(events|contact)(?: page| us)$/i);
+    const eventGuidance = part.match(/\bevents?\b/i);
+    const to =
+      markdownLink?.[2] ||
+      (route ? `/${route[1].toLowerCase()}` : "") ||
+      (pageName
+        ? `/${pageName[1].toLowerCase()}`
+        : eventGuidance
+          ? "/events"
+          : "");
+    const label = markdownLink?.[1] || part;
+
+    return to ? (
+      <Link className="ai-message-link" key={index} to={to}>
+        {label}
+      </Link>
+    ) : (
+      part
+    );
+  });
+}
+
+function CategoryList({ categories }) {
+  if (!categories.length) {
+    return null;
+  }
+
+  return (
+    <div className="ai-category-list" aria-label="Available event categories">
+      <h4>Available categories</h4>
+      <ul>
+        {categories.map((category, index) => (
+          <li key={`${category}-${index}`}>{category}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function RobotIcon() {
   return (
@@ -206,6 +272,7 @@ function EventoraAIChatbot() {
       role: "user",
       content: message,
       events: [],
+      categories: [],
     };
     const history = messages
       .filter(
@@ -293,8 +360,14 @@ function EventoraAIChatbot() {
 
       responseMessage = "Chatbot response received.";
       const assistantAnswer = responseData.answer;
-      const assistantEvents = (Array.isArray(responseData.events)
-        ? responseData.events
+      const responseBody =
+        responseData.data && typeof responseData.data === "object"
+          ? responseData.data
+          : responseData;
+      const assistantEvents = (Array.isArray(responseBody.events)
+        ? responseBody.events
+        : Array.isArray(responseData.events)
+          ? responseData.events
         : []
       ).filter(
         (item) =>
@@ -302,6 +375,27 @@ function EventoraAIChatbot() {
           typeof item === "object" &&
           !item.cancellationAction
       );
+      const rawCategories =
+        responseBody.categories ||
+        responseBody.availableCategories ||
+        responseBody.availableEventCategories ||
+        responseData.categories ||
+        responseData.availableCategories ||
+        responseData.availableEventCategories ||
+        [];
+      const assistantCategories = Array.isArray(rawCategories)
+        ? rawCategories
+            .map((category) =>
+              typeof category === "string"
+                ? category
+                : category?.name ||
+                  category?.category ||
+                  category?.title ||
+                  category?.label ||
+                  ""
+            )
+            .filter((category) => typeof category === "string" && category)
+        : [];
 
       setMessages((currentMessages) => [
         ...currentMessages,
@@ -310,6 +404,7 @@ function EventoraAIChatbot() {
           role: "assistant",
           content: assistantAnswer,
           events: assistantEvents,
+          categories: assistantCategories,
         },
       ]);
       setInput("");
@@ -374,7 +469,14 @@ function EventoraAIChatbot() {
                 className={`ai-chat-message ai-chat-message-${message.role}`}
                 key={message.id}
               >
-                <div className="ai-message-bubble">{message.content}</div>
+                <div className="ai-message-bubble">
+                  {message.role === "assistant"
+                    ? renderAssistantContent(message.content)
+                    : message.content}
+                </div>
+                {message.role === "assistant" && (
+                  <CategoryList categories={message.categories || []} />
+                )}
                 {message.events?.map((event, index) => (
                   <EventCard
                     event={event}
@@ -437,7 +539,15 @@ function EventoraAIChatbot() {
         <button
           type="button"
           className="ai-assistant-launcher"
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            const welcomeMessage = getWelcomeMessage();
+            setMessages((currentMessages) =>
+              currentMessages.map((message) =>
+                message.id === welcomeMessage.id ? welcomeMessage : message
+              )
+            );
+            setIsOpen(true);
+          }}
           aria-label="Open Eventora AI assistant"
           aria-expanded={isOpen}
         >

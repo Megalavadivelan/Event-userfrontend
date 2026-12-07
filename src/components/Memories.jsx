@@ -66,7 +66,8 @@ const memoryColumns = [
   memories.slice(10),
 ];
 
-function Memories() {
+function Memories({ title = "Memories together." }) {
+  const [titleStart, ...titleEnd] = title.split(" ");
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(
     () =>
@@ -90,7 +91,7 @@ function Memories() {
         setIsVisible(true);
         observer.unobserve(entry.target);
       },
-      { threshold: 0.01 }
+      { threshold: 0.1 }
     );
 
     observer.observe(section);
@@ -100,13 +101,15 @@ function Memories() {
   return (
     <section
       ref={sectionRef}
-      className={`memories-section ${isVisible ? "is-visible" : ""}`}
+      className={`memories-section about-memories-enter ${
+        isVisible ? "is-visible" : ""
+      }`}
       aria-labelledby="memories-heading"
     >
       <div className="memories-heading">
         <span className="memories-eyebrow">EVENTORA MOMENTS</span>
         <h2 id="memories-heading">
-          Memories <strong>together.</strong>
+          {titleStart} <strong>{titleEnd.join(" ")}</strong>
         </h2>
         <p>
           A glimpse of the gatherings, performances and experiences that bring

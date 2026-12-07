@@ -513,7 +513,7 @@ function HomeHighlights() {
 
       </div>
 
-      <Memories />
+      <Memories title="Memory Story" />
 
       {/* =================================================
           HAPPY CUSTOMERS

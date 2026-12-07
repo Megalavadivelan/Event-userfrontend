@@ -1,37 +1,9 @@
-import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Memories from "./Memories.jsx";
 import "../styles/About.css";
 
 const About = () => {
   const navigate = useNavigate();
-  const memoriesRef = useRef(null);
-  const [memoriesVisible, setMemoriesVisible] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      !("IntersectionObserver" in window)
-  );
-
-  useEffect(() => {
-    const memoriesSection = memoriesRef.current;
-
-    if (!memoriesSection || !("IntersectionObserver" in window)) {
-      return undefined;
-    }
-
-    const observer = new window.IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setMemoriesVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(memoriesSection);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <div className="about-page">
@@ -70,14 +42,7 @@ const About = () => {
         </section>
 
         {/* MEMORIES */}
-        <div
-          ref={memoriesRef}
-          className={`about-memories-enter ${
-            memoriesVisible ? "is-visible" : ""
-          }`}
-        >
-          <Memories />
-        </div>
+        <Memories />
 
         {/* WHY EVENTORA */}
         <section className="why-eventora">

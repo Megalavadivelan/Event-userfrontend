@@ -6,6 +6,27 @@
   margin: 110px auto 0;
 }
 
+.about-memories-enter {
+  opacity: 0;
+  transform: translateX(-70px);
+}
+
+.about-memories-enter.is-visible {
+  animation: aboutMemoriesEnter 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes aboutMemoriesEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-70px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .memories-heading {
   max-width: 680px;
   margin: 0 auto 35px;
@@ -24,10 +45,25 @@
   font-size: 38px;
   line-height: 1.15;
   letter-spacing: -1px;
+  color: var(--theme-text, #ffffff);
 }
 
 .memories-heading h2 strong {
-  background: linear-gradient(90deg, #ffffff, #bd72ff);
+  background: linear-gradient(
+    90deg,
+    var(--theme-accent-light, #c27aff),
+    var(--theme-accent-bright, #bd72ff)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="light"] .memories-heading h2 strong {
+  background: linear-gradient(
+    90deg,
+    var(--theme-accent-dark, #512276),
+    var(--theme-accent, #6d329f)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -148,6 +184,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .about-memories-enter,
+  .about-memories-enter.is-visible {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
   .memories-track {
     animation: none;
     will-change: auto;

@@ -658,28 +658,6 @@
   justify-content: center;
 }
 
-.about-memories-enter {
-  opacity: 0;
-  transform: translateX(-70px);
-}
-
-.about-memories-enter.is-visible {
-  animation: aboutMemoriesEnter 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) both;
-}
-
-@keyframes aboutMemoriesEnter {
-  from {
-    opacity: 0;
-    transform: translateX(-70px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-
 /* =====================================================
    CTA ORBS
 ===================================================== */
@@ -801,9 +779,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-hero,
-  .about-memories-enter,
-  .about-memories-enter.is-visible {
+  .about-hero {
     animation: none;
     opacity: 1;
     transform: none;
